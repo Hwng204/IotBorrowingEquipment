@@ -1,0 +1,21 @@
+## Thư mục ẩn của Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Thư mục Build của .NET
+bin/
+obj/
+
+## Thư mục của Angular / Node.js
+node_modules/
+dist/
+.angular/
+tmp/
+out-der/
+
+## Các file log và cấu hình cá nhân khác
+*.log
+.DS_Store
