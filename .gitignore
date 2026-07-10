@@ -1,0 +1,16 @@
+## --- BACKEND (IotBorrowing_PRN232) ---
+IotBorrowing_PRN232/.vs/
+IotBorrowing_PRN232/bin/
+IotBorrowing_PRN232/obj/
+IotBorrowing_PRN232/*.suo
+IotBorrowing_PRN232/*.user
+
+## --- FRONTEND CLIENT (iot-borrowing-client) ---
+iot-borrowing-client/node_modules/
+iot-borrowing-client/.angular/
+iot-borrowing-client/dist/
+iot-borrowing-client/tmp/
+
+## --- FILE CHUNG ---
+*.log
+.DS_Store
