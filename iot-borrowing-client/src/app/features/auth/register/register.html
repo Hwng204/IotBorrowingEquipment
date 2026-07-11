@@ -1,0 +1,41 @@
+<div
+    style="max-width: 400px; margin: 50px auto; padding: 25px; border: 1px solid #ddd; border-radius: 8px; font-family: Arial, sans-serif; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: #28a745;">IoT Borrowing - ĐĂNG KÝ</h2>
+
+    <form (ngSubmit)="onRegister()">
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">Họ và Tên:</label>
+            <input type="text" name="fullName" [(ngModel)]="registerData.fullName" required
+                style="width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">Mã số sinh viên (Code Identify):</label>
+            <input type="text" name="codeIdentify" [(ngModel)]="registerData.codeIdentify" required
+                placeholder="Ví dụ: HE160123"
+                style="width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold;">Email FPT:</label>
+            <input type="email" name="email" [(ngModel)]="registerData.email" required
+                style="width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold;">Mật khẩu:</label>
+            <input type="password" name="password" [(ngModel)]="registerData.password" required
+                style="width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+
+        <button type="submit"
+            style="width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; margin-bottom: 10px;">
+            Xác Nhận Đăng Ký
+        </button>
+
+        <button type="button" (click)="goToLogin()"
+            style="width: 100%; padding: 12px; background-color: #6c757d; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer;">
+            Quay lại Đăng nhập
+        </button>
+    </form>
+</div>
