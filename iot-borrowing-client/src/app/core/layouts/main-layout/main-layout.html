@@ -1,0 +1,34 @@
+<div class="layout-container">
+
+    <header class="main-header">
+        <h1>IoT Borrowing Lab</h1>
+        <div class="user-info">
+            <span>Xin chào, <strong>{{ username }}</strong></span>
+            <button class="btn-logout" (click)="onLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="layout-main">
+
+        <aside class="sidebar">
+            <ul>
+                <li><a routerLink="/student/equipment-list" routerLinkActive="active-link"><i
+                            class="bi bi-box-seam"></i> Danh sách thiết bị</a></li>
+                <li><a routerLink="/student/history" routerLinkActive="active-link"><i class="bi bi-clock-history"></i>
+                        Lịch sử mượn trả</a></li>
+                <li><a routerLink="/student/profile" routerLinkActive="active-link"><i class="bi bi-person-gear"></i> Hồ
+                        sơ cá nhân</a></li>
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            <router-outlet></router-outlet>
+        </main>
+
+    </div>
+
+    <footer class="main-footer">
+        © 2026 - Hệ thống quản lý Lab IoT
+    </footer>
+
+</div>

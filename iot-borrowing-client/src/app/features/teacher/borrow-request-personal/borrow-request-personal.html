@@ -1,0 +1,86 @@
+<div class="container mt-4">
+    <h2 class="fw-bold text-dark mb-4"><i class="bi bi-file-earmark-person"></i> Mượn Thiết Bị Cá Nhân (Teacher)</h2>
+
+    <!-- Thẻ 1: Thông tin người mượn -->
+    <div class="card mb-4 border-1 rounded-3 shadow-sm bg-white">
+        <div class="card-header bg-light border-bottom">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-person-badge"></i> Thông Tin Giảng Viên</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="text-muted small">Họ và Tên</label>
+                    <div class="fw-bold text-dark fs-5">{{ teacherName }}</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="text-muted small">Mã Giảng Viên</label>
+                    <div class="fw-bold text-dark fs-5">{{ teacherCode }}</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="text-muted small">Ngày hẹn trả dự kiến</label>
+                    <input type="date" class="form-control" [(ngModel)]="planReturnDate">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ 2: Danh sách thiết bị -->
+    <div class="card mb-4 border-1 rounded-3 shadow-sm bg-white">
+        <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-cpu"></i> Thiết Bị Cần Mượn</h5>
+        </div>
+        <div class="card-body">
+            
+            <div class="row g-2 align-items-end mb-4 bg-light p-3 rounded-3 border">
+                <div class="col-md-6">
+                    <label>Danh Mục Thiết Bị</label>
+                    <select class="form-select" [(ngModel)]="selectedCategory">
+                        <option value="">-- Chọn danh mục --</option>
+                        <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }} (Sẵn sàng: {{ cat.count }})</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label>Số lượng</label>
+                    <input type="number" class="form-control" [(ngModel)]="selectedQuantity" min="1">
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-dark w-100" (click)="addToCart()"><i class="bi bi-plus"></i> Thêm Vào Danh Sách</button>
+                </div>
+            </div>
+
+            <div class="table-responsive border rounded-3">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Danh Mục Thiết Bị</th>
+                            <th>Số Lượng Yêu Cầu</th>
+                            <th class="text-center" style="width: 15%">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of cart; let i = index">
+                            <td class="fw-semibold text-dark">{{ item.categoryName }}</td>
+                            <td>
+                                <span class="badge bg-warning text-dark fs-6">{{ item.quantity }}</span>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-danger" (click)="removeFromCart(i)"><i class="bi bi-trash"></i> Xóa</button>
+                            </td>
+                        </tr>
+                        <tr *ngIf="cart.length === 0">
+                            <td colspan="3" class="text-center py-4 text-muted">
+                                Chưa có thiết bị nào trong danh sách mượn.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                <button class="btn btn-primary px-5 py-2 fw-bold" (click)="submitRequest()"><i class="bi bi-check2-circle"></i> Gửi Yêu Cầu Mượn</button>
+            </div>
+
+        </div>
+    </div>
+
+</div>

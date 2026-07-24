@@ -1,0 +1,174 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Quản Lý Danh Mục</h2>
+        </div>
+        <button class="btn btn-primary fw-semibold shadow-sm" (click)="openCreateCategoryModal()">
+            <i class="bi bi-plus-circle-fill me-1"></i> Thêm Danh Mục Mới
+        </button>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="text-muted mt-2 small">Đang tải danh sách danh mục...</div>
+    </div>
+
+    <!-- Bảng danh sách Danh Mục Cấp 1 -->
+    <div class="table-responsive rounded-3 border bg-white shadow-sm" *ngIf="!isLoading">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr class="text-uppercase fs-7">
+                    <th style="width: 8%">Mã ID</th>
+                    <th style="width: 12%">Mã Code</th>
+                    <th style="width: 30%">Tên Danh Mục</th>
+                    <th style="width: 30%">Mô Tả Danh Mục</th>
+                    <th style="width: 10%" class="text-center">Số Thiết Bị</th>
+                    <th style="width: 10%" class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let cat of pagedCategories">
+                    <td><strong class="text-muted">#{{ cat.id }}</strong></td>
+                    <td>
+                        <span class="fw-bold font-monospace text-dark fs-6">{{ cat.code || 'CAT' }}</span>
+                    </td>
+                    <td>
+                        <strong class="text-dark fs-6">{{ cat.name }}</strong>
+                    </td>
+                    <td>
+                        <span class="text-muted small">{{ cat.description || 'Chưa có mô tả' }}</span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-info text-dark rounded-pill px-3 py-2">
+                            {{ cat.equipmentCount || 0 }} món
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditCategoryModal(cat)"
+                            title="Sửa danh mục">
+                            <i class="bi bi-pencil me-1"></i>Sửa
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" (click)="openDeleteCategoryModal(cat)"
+                            title="Xóa danh mục">
+                            <i class="bi bi-trash me-1"></i>Xóa
+                        </button>
+                    </td>
+                </tr>
+                <tr *ngIf="categories.length === 0">
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        Chưa có danh mục nào. Bấm "Thêm Danh Mục Mới" để tạo!
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Thanh Phân Trang Gọn Đẹp Với Dấu ... -->
+        <div class="d-flex justify-content-between align-items-center p-3 border-top bg-light flex-wrap gap-2"
+            *ngIf="categories.length > 0">
+            <span class="text-muted small text-nowrap">
+                Hiển thị <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> - <strong>{{ currentPage * pageSize >
+                    categories.length ? categories.length : currentPage * pageSize }}</strong> trên tổng số <strong>{{
+                    categories.length }}</strong> danh mục
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                    <button class="page-link text-dark" (click)="goToPage(currentPage - 1)">Trước</button>
+                </li>
+                <li class="page-item" *ngFor="let p of visiblePages" [class.active]="p === currentPage"
+                    [class.disabled]="p === '...'">
+                    <button class="page-link" (click)="p !== '...' && goToPage(p)">{{ p }}</button>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                    <button class="page-link text-dark" (click)="goToPage(currentPage + 1)">Sau</button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal Thêm / Sửa Danh Mục (Admin) -->
+    <div class="modal fade show d-block" *ngIf="showCategoryModal" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi"
+                            [ngClass]="editingCategory ? 'bi-pencil-square me-2' : 'bi-plus-circle-fill me-2'"></i>
+                        {{ editingCategory ? 'Cập Nhật Danh Mục' : 'Thêm Danh Mục Mới' }}
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" (click)="closeCategoryModal()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div *ngIf="categoryError" class="alert alert-danger mb-3">{{ categoryError }}</div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Mã Tiền Tố (Code) <span
+                                class="text-danger">*</span></label>
+                        <input type="text" class="form-control font-monospace text-uppercase"
+                            placeholder="Ví dụ: SS cho Sensor, MCU cho Microcontrollers..."
+                            [(ngModel)]="categoryForm.code">
+                        <div class="form-text text-muted fs-8">Mã tiền tố viết tắt đại diện cho danh mục Cấp 1 (VD: SS,
+                            MCU, ACT...).</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Tên Danh Mục <span
+                                class="text-danger">*</span></label>
+                        <input type="text" class="form-control" placeholder="Ví dụ: Sensors Module, Microcontrollers..."
+                            [(ngModel)]="categoryForm.name">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Mô Tả Chi Tiết</label>
+                        <textarea class="form-control" rows="3" placeholder="Nhập mô tả về danh mục này..."
+                            [(ngModel)]="categoryForm.description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closeCategoryModal()">Hủy
+                        Bỏ</button>
+                    <button type="button" class="btn btn-primary px-4" (click)="onSaveCategory()"
+                        [disabled]="isCategorySaving">
+                        <span *ngIf="isCategorySaving" class="spinner-border spinner-border-sm me-1"></span>
+                        Lưu Danh Mục
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xác Nhận Xóa Danh Mục (Admin) -->
+    <div class="modal fade show d-block" *ngIf="showDeleteCategoryModal" tabindex="-1"
+        style="background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Xác Nhận Xóa
+                        Danh Mục</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                        (click)="closeDeleteCategoryModal()"></button>
+                </div>
+                <div class="modal-body p-4" *ngIf="deletingCategory">
+                    <div *ngIf="deleteCategoryError" class="alert alert-danger mb-3">{{ deleteCategoryError }}</div>
+                    <p class="mb-2">Bạn có chắc chắn muốn xóa danh mục này không?</p>
+                    <div class="p-3 bg-light rounded border">
+                        <div><strong>Mã Code:</strong> <span class="fw-bold font-monospace text-dark ms-1">{{
+                                deletingCategory.code }}</span></div>
+                        <div><strong>Tên danh mục:</strong> {{ deletingCategory.name }}</div>
+                        <div><strong>Số lượng thiết bị thuộc danh mục:</strong> {{ deletingCategory.equipmentCount || 0
+                            }}</div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary"
+                        (click)="closeDeleteCategoryModal()">Hủy</button>
+                    <button type="button" class="btn btn-danger" (click)="onConfirmDeleteCategory()"
+                        [disabled]="isDeletingCategory">
+                        <span *ngIf="isDeletingCategory" class="spinner-border spinner-border-sm me-1"></span>
+                        Xóa Danh Mục
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
