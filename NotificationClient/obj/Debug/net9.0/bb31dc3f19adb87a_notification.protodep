@@ -1,0 +1,2 @@
+obj\Debug\net9.0/Notification.cs \
+obj\Debug\net9.0/NotificationGrpc.cs: ../IotBorrowing_PRN232/Protos/notification.proto

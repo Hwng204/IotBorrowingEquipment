@@ -1,0 +1,109 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Hồ Sơ Cá Nhân (User Profile)</h2>
+            <p class="text-muted small mb-0">Quản lý thông tin tài khoản cá nhân và thay đổi mật khẩu đăng nhập</p>
+        </div>
+        <span class="badge bg-secondary p-2 text-uppercase letter-spacing fs-7">{{ profile.role || 'User' }}</span>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-secondary" role="status"></div>
+        <div class="text-muted mt-2 small">Đang tải hồ sơ tài khoản...</div>
+    </div>
+
+    <div *ngIf="!isLoading" class="row g-4">
+        <!-- Sidebar Navigation Tabs -->
+        <div class="col-md-3">
+            <div class="card border rounded-3 bg-white p-3 shadow-sm">
+                <div class="text-center py-3 border-bottom mb-3">
+                    <div class="fw-bold text-dark fs-5">{{ profile.fullName }}</div>
+                    <span class="text-muted small font-monospace d-block mt-1">{{ profile.codeIdentify || profile.email }}</span>
+                </div>
+                <div class="nav flex-column nav-pills">
+                    <button class="nav-link text-start text-dark fw-semibold mb-2" 
+                        [class.active]="activeTab === 'info'" 
+                        (click)="activeTab = 'info'">
+                        Thông Tin Cá Nhân
+                    </button>
+                    <button class="nav-link text-start text-dark fw-semibold" 
+                        [class.active]="activeTab === 'password'" 
+                        (click)="activeTab = 'password'">
+                        Đổi Mật Khẩu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form Area -->
+        <div class="col-md-9">
+            <!-- TAB 1: CẬP NHẬT THÔNG TIN -->
+            <div *ngIf="activeTab === 'info'" class="card border rounded-3 bg-white p-4 shadow-sm">
+                <h5 class="fw-bold text-dark mb-3">Cập Nhật Thông Tin Cá Nhân</h5>
+
+                <div *ngIf="profileSuccess" class="alert alert-success py-2 mb-3">{{ profileSuccess }}</div>
+                <div *ngIf="profileError" class="alert alert-danger py-2 mb-3">{{ profileError }}</div>
+
+                <form (ngSubmit)="updateProfile()">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-secondary">Họ Và Tên</label>
+                            <input type="text" class="form-control" [(ngModel)]="profile.fullName" name="fullName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-secondary">Địa Chỉ Email</label>
+                            <input type="email" class="form-control" [(ngModel)]="profile.email" name="email" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-secondary">Mã Số (MSSV / MSGV)</label>
+                            <input type="text" class="form-control bg-light font-monospace" [value]="profile.codeIdentify" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-secondary">Vai Trò Hệ Thống</label>
+                            <input type="text" class="form-control bg-light" [value]="profile.role" readonly>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark fw-semibold px-4" [disabled]="isSavingProfile">
+                        <span *ngIf="isSavingProfile" class="spinner-border spinner-border-sm me-1"></span>
+                        Lưu Thay Đổi Thông Tin
+                    </button>
+                </form>
+            </div>
+
+            <!-- TAB 2: THAY ĐỔI MẬT KHẨU -->
+            <div *ngIf="activeTab === 'password'" class="card border rounded-3 bg-white p-4 shadow-sm">
+                <h5 class="fw-bold text-dark mb-3">Thay Đổi Mật Khẩu Đăng Nhập</h5>
+
+                <div *ngIf="passwordSuccess" class="alert alert-success py-2 mb-3">{{ passwordSuccess }}</div>
+                <div *ngIf="passwordError" class="alert alert-danger py-2 mb-3">{{ passwordError }}</div>
+
+                <form (ngSubmit)="changePassword()">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-secondary">Mật Khẩu Hiện Tại <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" [(ngModel)]="currentPassword" name="currentPassword" required>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-secondary">Mật Khẩu Mới <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" [(ngModel)]="newPassword" name="newPassword" placeholder="Tối thiểu 6 ký tự" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-secondary">Xác Nhận Mật Khẩu Mới <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" [(ngModel)]="confirmPassword" name="confirmPassword" placeholder="Nhập lại mật khẩu mới" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary fw-semibold px-4" [disabled]="isSavingPassword">
+                        <span *ngIf="isSavingPassword" class="spinner-border spinner-border-sm me-1"></span>
+                        Đổi Mật Khẩu
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

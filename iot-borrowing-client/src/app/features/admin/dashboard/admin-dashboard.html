@@ -1,0 +1,93 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Tổng Quan Quản Trị (Admin Dashboard)</h2>
+            <p class="text-muted small mb-0">Thống kê chi tiết tài khoản người dùng và thiết bị phòng Lab IoT</p>
+        </div>
+        <span class="badge bg-secondary p-2 text-uppercase letter-spacing fs-7">Admin Panel</span>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-secondary" role="status"></div>
+        <div class="text-muted mt-2 small">Đang tải báo cáo thống kê...</div>
+    </div>
+
+    <div *ngIf="!isLoading && stats">
+        <!-- Hang 1: Statistics Cards cho Admin -->
+        <div class="row g-4 mb-4">
+            <!-- Thống kê Người Dùng -->
+            <div class="col-md-6">
+                <div class="card border rounded-3 bg-white p-4 h-100 shadow-sm">
+                    <div class="mb-3">
+                        <span class="text-uppercase fw-semibold text-muted small">Tổng Số Người Dùng</span>
+                        <h1 class="display-5 fw-bold text-dark mb-0 mt-1">{{ stats.totalUsers }}</h1>
+                    </div>
+                    <div class="row text-center pt-3 border-top g-2">
+                        <div class="col-3">
+                            <span class="d-block small text-muted">Admin</span>
+                            <strong class="fs-6 text-dark">{{ stats.adminCount }}</strong>
+                        </div>
+                        <div class="col-3">
+                            <span class="d-block small text-muted">Staff</span>
+                            <strong class="fs-6 text-dark">{{ stats.staffCount }}</strong>
+                        </div>
+                        <div class="col-3">
+                            <span class="d-block small text-muted">Giáo Viên</span>
+                            <strong class="fs-6 text-dark">{{ stats.teacherCount }}</strong>
+                        </div>
+                        <div class="col-3">
+                            <span class="d-block small text-muted">Sinh Viên</span>
+                            <strong class="fs-6 text-dark">{{ stats.studentCount }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thống kê Tổng Vật Liệu & Kho -->
+            <div class="col-md-6">
+                <div class="card border rounded-3 bg-white p-4 h-100 shadow-sm">
+                    <div class="mb-3">
+                        <span class="text-uppercase fw-semibold text-muted small">Tổng Số Lượng Thiết Bị / Vật Liệu IoT</span>
+                        <h1 class="display-5 fw-bold text-dark mb-0 mt-1">{{ stats.totalEquipment }} <span class="fs-6 fw-normal text-muted">món</span></h1>
+                    </div>
+                    <div class="row text-center pt-3 border-top g-2">
+                        <div class="col-4">
+                            <span class="d-block small text-muted">Danh Mục Cấp 1</span>
+                            <strong class="fs-6 text-dark">{{ stats.totalCategories }}</strong>
+                        </div>
+                        <div class="col-4">
+                            <span class="d-block small text-muted">Mẫu Thiết Bị Cấp 2</span>
+                            <strong class="fs-6 text-dark">{{ stats.totalEquipmentTypes }}</strong>
+                        </div>
+                        <div class="col-4">
+                            <span class="d-block small text-muted">Thiết Bị Cấp 3</span>
+                            <strong class="fs-6 text-dark">{{ stats.totalEquipment }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hang 2: Trang thai kho chi tiet -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border rounded-3 p-3 bg-white shadow-sm">
+                    <span class="text-muted small">Thiết Bị Sẵn Có (Available)</span>
+                    <h3 class="fw-bold mb-0 text-dark mt-1">{{ stats.availableEquipment }}</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border rounded-3 p-3 bg-white shadow-sm">
+                    <span class="text-muted small">Thiết Bị Đang Mượn (Borrowed)</span>
+                    <h3 class="fw-bold mb-0 text-dark mt-1">{{ stats.borrowedEquipment }}</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border rounded-3 p-3 bg-white shadow-sm">
+                    <span class="text-muted small">Thiết Bị Bảo Trì (Maintenance)</span>
+                    <h3 class="fw-bold mb-0 text-dark mt-1">{{ stats.maintenanceEquipment }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,1 +1,293 @@
-<p>request-management works!</p>
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Quản Lý Đơn Mượn & Duyệt Trả</h2>
+        </div>
+    </div>
+
+    <!-- Bộ Lọc Trạng Thái -->
+    <div class="card border rounded-3 bg-white shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-secondary">Lọc Trạng Thái Đơn Mượn</label>
+                    <select class="form-select" [(ngModel)]="statusFilter" (change)="load()">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="Pending">Chờ Duyệt</option>
+                        <option value="Approved">Đang Mượn</option>
+                        <option value="Completed">Đã Hoàn Thành Trả</option>
+                        <option value="Overdue">Quá Hạn</option>
+                        <option value="Rejected">Bị Từ Chối</option>
+                        <option value="Cancelled">Đã Hủy</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-secondary" role="status"></div>
+        <div class="text-muted mt-2 small">Đang tải danh sách đơn mượn...</div>
+    </div>
+
+    <!-- Bảng Tổng Quan Gọn Gàng -->
+    <div class="card border rounded-3 bg-white shadow-sm" *ngIf="!isLoading">
+        <div class="table-responsive rounded-3">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-uppercase fs-7">
+                    <tr>
+                        <th style="width: 10%">Mã Đơn</th>
+                        <th style="width: 25%">Người Mượn (GV/SV)</th>
+                        <th style="width: 18%">Ngày Trả Dự Kiến</th>
+                        <th style="width: 15%">Trạng Thái</th>
+                        <th style="width: 32%" class="text-center">Thao Tác Staff</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let req of requests">
+                        <td><strong class="text-dark font-monospace fs-6">#{{ req.id }}</strong></td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ req.userName }}</div>
+                            <small class="text-muted" *ngIf="req.responsibleStudentName">SV chịu trách nhiệm: {{
+                                req.responsibleStudentName }}</small>
+                        </td>
+                        <td class="fw-semibold text-dark">{{ req.planReturnDate | date:'dd/MM/yyyy' }}</td>
+                        <td>
+                            <span class="badge px-3 py-1 font-monospace fs-7" [ngClass]="{
+                                'bg-warning text-dark': req.status === 'Pending',
+                                'bg-primary text-white': req.status === 'Approved',
+                                'bg-success text-white': req.status === 'Completed',
+                                'bg-danger text-white': req.status === 'Overdue' || req.status === 'Rejected',
+                                'bg-secondary text-white': req.status === 'Cancelled'
+                            }">
+                                {{ getStatusText(req.status) }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-dark px-3 fw-semibold me-2" (click)="openDetailModal(req)">
+                                Xem Chi Tiết
+                            </button>
+                            <button class="btn btn-sm btn-outline-primary px-3 fw-semibold"
+                                *ngIf="req.status === 'Approved' || req.status === 'Overdue'"
+                                (click)="openReturnModal(req)">
+                                Nhận Trả
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="requests.length === 0">
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            Không tìm thấy đơn mượn nào trong hệ thống.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL CHI TIẾT ĐƠN MƯỢN -->
+    <div class="modal fade show d-block" *ngIf="selectedReq" tabindex="-1"
+        style="background-color: rgba(0,0,0,0.5); z-index: 1040;">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold">Chi Tiết Phiếu Mượn Thiết Bị IoT #{{ selectedReq.id }}</h5>
+                    <button type="button" class="btn-close btn-close-white" (click)="selectedReq = null"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <!-- Thông Tin Đơn -->
+                    <div class="row g-3 mb-4 bg-light p-3 rounded-3 border">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Người Đăng Ký Mượn:</label>
+                            <div class="fw-bold text-dark fs-6">{{ selectedReq.userName }}</div>
+                        </div>
+                        <div class="col-md-6" *ngIf="selectedReq.responsibleStudentName">
+                            <label class="text-muted small">Sinh Viên Chịu Trách Nhiệm:</label>
+                            <div class="fw-bold text-dark fs-6">{{ selectedReq.responsibleStudentName }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Ngày Tạo Đơn:</label>
+                            <div class="fw-semibold text-dark">{{ selectedReq.requestDate | date:'dd/MM/yyyy HH:mm' }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Ngày Hẹn Trả Dự Kiến:</label>
+                            <div class="fw-semibold text-dark">{{ selectedReq.planReturnDate | date:'dd/MM/yyyy' }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Trạng Thái Đơn:</label>
+                            <div>
+                                <span class="badge px-3 py-1 font-monospace fs-7" [ngClass]="{
+                                    'bg-warning text-dark': selectedReq.status === 'Pending',
+                                    'bg-primary text-white': selectedReq.status === 'Approved',
+                                    'bg-success text-white': selectedReq.status === 'Completed',
+                                    'bg-danger text-white': selectedReq.status === 'Overdue' || selectedReq.status === 'Rejected',
+                                    'bg-secondary text-white': selectedReq.status === 'Cancelled'
+                                }">
+                                    {{ getStatusText(selectedReq.status) }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng Chi Tiết Thiết Bị -->
+                    <h6 class="fw-bold text-dark mb-3 border-bottom pb-2">Danh Sách Thiết Bị Mượn Cụ Thể</h6>
+                    <div class="table-responsive border rounded-3 mb-3">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light fs-7 text-uppercase">
+                                <tr>
+                                    <th style="width: 45%">Tên Mẫu Thiết Bị</th>
+                                    <th style="width: 30%">Mã Dán Nhãn AssetCode</th>
+                                    <th style="width: 25%">Tình Trạng Thiết Bị</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let d of selectedReq.details">
+                                    <td class="fw-semibold text-dark">{{ d.equipmentTypeName || d.equipmentName }}</td>
+                                    <td>
+                                        <span class="badge bg-dark font-monospace text-warning px-2 py-1 fs-7">
+                                            Asset: {{ d.assetCode || ('ID ' + d.equipmentId) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border px-3 py-1">
+                                            {{ getConditionText(d.initialCondition) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chân Modal & Các Nút Thao Tác -->
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold"
+                        (click)="selectedReq = null">
+                        Đóng
+                    </button>
+                    <ng-container *ngIf="selectedReq.status === 'Pending'">
+                        <button type="button" class="btn btn-outline-danger px-4 fw-semibold"
+                            (click)="promptReject(selectedReq.id)">
+                            Từ Chối Đơn
+                        </button>
+                        <button type="button" class="btn btn-success px-4 fw-bold"
+                            (click)="promptApprove(selectedReq.id)">
+                            Duyệt Đơn Mượn
+                        </button>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL POPUP XÁC NHẬN DUYỆT HOẶC TỪ CHỐI -->
+    <div class="modal fade show d-block" *ngIf="confirmModal" tabindex="-1"
+        style="background-color: rgba(0,0,0,0.6); z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header text-white"
+                    [ngClass]="confirmModal.type === 'approve' ? 'bg-success' : 'bg-danger'">
+                    <h5 class="modal-title fw-bold fs-6">
+                        {{ confirmModal.type === 'approve' ? 'Xác Nhận Duyệt Đơn Mượn #' + confirmModal.id : 'Xác Nhận
+                        Từ Chối Đơn Mượn #' + confirmModal.id }}
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" (click)="confirmModal = null"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-3">
+                        <span class="badge rounded-circle p-3 fs-3"
+                            [ngClass]="confirmModal.type === 'approve' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
+                            <span *ngIf="confirmModal.type === 'approve'">✓</span>
+                            <span *ngIf="confirmModal.type === 'reject'">✕</span>
+                        </span>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-2">
+                        {{ confirmModal.type === 'approve' ? 'Bạn có chắc chắn muốn duyệt đơn #' + confirmModal.id + '?'
+                        : 'Bạn có chắc chắn muốn từ chối đơn #' + confirmModal.id + '?' }}
+                    </h5>
+                    <p class="text-muted small mb-0">
+                        {{ confirmModal.type === 'approve' ? 'Sau khi duyệt, thiết bị sẽ được chuyển sang trạng thái
+                        "Đang Mượn" cho giảng viên/sinh viên.' : 'Sau khi từ chối, thiết bị sẽ được tự động hoàn trả về
+                        trạng thái "Sẵn Có" trong kho.' }}
+                    </p>
+                </div>
+                <div class="modal-footer bg-light justify-content-center border-top-0 pt-0 pb-4">
+                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold me-2"
+                        (click)="confirmModal = null" [disabled]="isProcessingAction">
+                        Hủy Bỏ
+                    </button>
+                    <button type="button" class="btn px-4 fw-bold text-white"
+                        [ngClass]="confirmModal.type === 'approve' ? 'btn-success' : 'btn-danger'"
+                        (click)="executeConfirmAction()" [disabled]="isProcessingAction">
+                        <span *ngIf="isProcessingAction" class="spinner-border spinner-border-sm me-2"></span>
+                        {{ confirmModal.type === 'approve' ? 'Đồng Ý Duyệt' : 'Đồng Ý Từ Chối' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP / MODAL XỬ LÝ TRẢ ĐỒ -->
+    <div class="modal fade show d-block" *ngIf="returningReq" tabindex="-1"
+        style="background-color: rgba(0,0,0,0.5); z-index: 1040;">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold">Xử Lý Trả Thiết Bị: Đơn Mượn #{{ returningReq.id }}</h5>
+                    <button type="button" class="btn-close btn-close-white" (click)="returningReq = null"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold small text-secondary">Thời Gian Thực Tế Trả <span
+                                    class="text-danger">*</span></label>
+                            <input type="datetime-local" class="form-control" [(ngModel)]="returnDto.actualReturnDate">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive border rounded-3 mb-3">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light fs-7 text-uppercase">
+                                <tr>
+                                    <th style="width: 40%">Tên Mẫu & Mã AssetCode</th>
+                                    <th style="width: 30%">Tình Trạng Khi Trả</th>
+                                    <th style="width: 30%">Ghi Chú Chi Tiết</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let d of returnDto.details">
+                                    <td>
+                                        <div class="fw-bold text-dark">{{ getEqTypeName(d.equipmentId) }}</div>
+                                        <span class="badge bg-dark font-monospace text-warning mt-1">Asset: {{
+                                            getAssetCode(d.equipmentId) }}</span>
+                                    </td>
+                                    <td>
+                                        <select class="form-select" [(ngModel)]="d.returnCondition">
+                                            <option value="Good">Tốt / Bình Thường (Good)</option>
+                                            <option value="Damaged">Hỏng Hóc (Damaged)</option>
+                                            <option value="Lost">Thất Lạc (Lost)</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input class="form-control" [(ngModel)]="d.note"
+                                            placeholder="Ghi chú thêm nếu có...">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold"
+                        (click)="returningReq = null">Hủy Bỏ</button>
+                    <button type="button" class="btn btn-primary px-4 fw-bold" (click)="processReturn()">Xác Nhận Đã
+                        Nhận Trả</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

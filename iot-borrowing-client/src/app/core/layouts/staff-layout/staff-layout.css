@@ -1,0 +1,146 @@
+:host {
+    display: block;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: #f9f9f9;
+}
+
+.layout-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* Header tối giản màu đen tinh tế */
+.main-header {
+    background-color: #111111;
+    color: #ffffff;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #222222;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.main-header h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.5px;
+}
+
+.badge-role {
+    background-color: #222222;
+    color: #eeeeee;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-left: 10px;
+    border: 1px solid #333333;
+    text-transform: uppercase;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.9rem;
+}
+
+.btn-logout {
+    background-color: transparent;
+    color: #aaaaaa;
+    border: 1px solid #333333;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-logout:hover {
+    background-color: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+}
+
+/* Thân trang quản trị */
+.layout-main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Sidebar phong cách cao cấp, loại bỏ hoàn toàn dấu chấm tròn */
+.sidebar {
+    width: 250px;
+    background-color: #1a1a1a;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #262626;
+    overflow-y: auto;
+}
+
+.sidebar ul {
+    list-style-type: none;
+    /* Khắc phục triệt để lỗi hiện dấu chấm tròn */
+    padding: 8px 0;
+    margin: 0;
+}
+
+.sidebar li {
+    margin: 4px 8px;
+}
+
+.sidebar li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: #888888;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Hiệu ứng khi di chuột qua menu */
+.sidebar li a:hover {
+    background-color: #262626;
+    color: #ffffff;
+}
+
+/* Trạng thái Active khi menu được tích chọn */
+.sidebar li.active a,
+.sidebar li a.active-link {
+    background-color: #ffffff;
+    color: #000000 !important;
+    font-weight: 600;
+}
+
+.sidebar li a i {
+    font-size: 1.1rem;
+}
+
+/* Vùng nội dung chính chứa danh sách người dùng */
+.content-area {
+    flex: 1;
+    padding: 32px;
+    overflow-y: auto;
+    background-color: #fdfdfd;
+}
+
+/* Footer tối giản */
+.main-footer {
+    background-color: #ffffff;
+    color: #888888;
+    text-align: center;
+    padding: 12px;
+    font-size: 0.8rem;
+    border-top: 1px solid #eeeeee;
+}

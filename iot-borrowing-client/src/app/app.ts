@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
-import { ToastService } from './core/services/toats';
+import { ToastService } from './core/services/toast';
+import { LoadingService } from './core/services/loading';
 
 @Component({
   selector: 'app-root',
@@ -14,20 +15,29 @@ export class App implements OnInit {
   message: string = '';
   type: 'success' | 'error' = 'success';
   visible: boolean = false;
+  isLoading: boolean = false;
 
-  constructor(private toastService: ToastService) { }
+  constructor(
+    private toastService: ToastService,
+    private loadingService: LoadingService,
+    private cdr: ChangeDetectorRef 
+  ) { }
 
   ngOnInit() {
-    // Lắng nghe xem khi nào có thông báo được bắn ra
+    // Nghe tín hiệu Toast
     this.toastService.toast$.subscribe(toast => {
       this.message = toast.message;
       this.type = toast.type;
-      this.visible = true;
+      this.visible = toast.visible;
 
-      // Tự động tắt thông báo sau 3 giây
-      setTimeout(() => {
-        this.visible = false;
-      }, 3000);
+      // ÉP ANGULAR PHẢI VẼ LẠI GIAO DIỆN NGAY LẬP TỨC (Bật hay Ẩn đều phải nhận lệnh ngay)
+      this.cdr.detectChanges();
+    });
+
+    // Nghe tín hiệu Loading
+    this.loadingService.isLoading$.subscribe(status => {
+      this.isLoading = status;
+      this.cdr.detectChanges(); // Ép cập nhật trạng thái xoay loading
     });
   }
 }

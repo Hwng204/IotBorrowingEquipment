@@ -1,0 +1,50 @@
+/* Custom các phần tử xám/đen/trắng tối giản */
+.text-primary {
+  color: #1a1a1a !important;
+  /* Thay màu xanh của Mã SV thành màu đen */
+}
+
+/* Nút tìm kiếm và xem lịch sử màu đen/trắng */
+.btn-dark-custom {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-dark-custom:hover {
+  background-color: #333333;
+  color: #ffffff;
+  border-color: #333333;
+}
+
+.btn-outline-dark-custom {
+  background-color: transparent;
+  color: #000000;
+  border: 1px solid #000000;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-outline-dark-custom:hover {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+/* Badge trạng thái hoạt động màu tối giản */
+.badge-active {
+  background-color: #f1f1f1;
+  color: #1a1a1a;
+  border: 1px solid #cccccc;
+}
+
+.badge-inactive {
+  background-color: #ffffff;
+  color: #999999;
+  border: 1px solid #e0e0e0;
+}
+
+.modal {
+  display: block;
+}

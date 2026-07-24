@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "IotBorrowing_PRN232.Grpc";
+
+package notification;
+
+service PenaltyNotification {
+  rpc StreamPenalties (Empty) returns (stream PenaltyMessage);
+}
+
+message Empty {}
+
+message PenaltyMessage {
+  int32 user_id = 1;
+  int32 borrow_request_id = 2;
+  string penalty_reason = 3;
+  string end_date = 4;
+}

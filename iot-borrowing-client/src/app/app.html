@@ -1,6 +1,15 @@
-<router-outlet></router-outlet>
+<!-- Vùng chứa toàn bộ ứng dụng, bao gồm cả Toast và Loading -->
+<div class="app-container">
+  <!-- Router Outlet để hiển thị các trang con (Login, MainLayout, ...) -->
+  <router-outlet></router-outlet>
 
-<div *ngIf="visible" [style.background-color]="type === 'success' ? '#28a745' : '#dc3545'"
-  style="position: fixed; top: 20px; right: 20px; color: white; padding: 15px 25px; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 9999; font-family: Arial, sans-serif; min-width: 200px; transition: all 0.3s ease;">
-  {{ message }}
+  <!-- Toast Notification -->
+  <div *ngIf="visible" class="toast-notification" [ngClass]="type">
+    {{ message }}
+  </div>
+
+  <!-- Loading Overlay -->
+  <div *ngIf="isLoading" class="loading-overlay">
+    <div class="loading-spinner"></div>
+  </div>
 </div>

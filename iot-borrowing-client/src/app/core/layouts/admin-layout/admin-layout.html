@@ -1,0 +1,53 @@
+<div class="layout-container">
+
+    <header class="main-header">
+        <h1>IoT Lab Management <span class="badge-role bg-danger">Admin Panel</span></h1>
+        <div class="user-info">
+            <span>Xin chào, <strong>{{ username }}</strong></span>
+            <button class="btn-logout" (click)="onLogout()">Đăng xuất</button>
+        </div>
+    </header>
+
+    <div class="layout-main">
+
+        <aside class="sidebar">
+            <ul>
+                <li>
+                    <a routerLink="/admin/dashboard" routerLinkActive="active-link">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a routerLink="/admin/users" routerLinkActive="active-link">
+                        <i class="bi bi-people"></i> Quản lý User
+                    </a>
+                </li>
+                <li>
+                    <a routerLink="/admin/categories" routerLinkActive="active-link">
+                        <i class="bi bi-tags"></i> Quản lý Danh mục
+                    </a>
+                </li>
+                <li>
+                    <a routerLink="/admin/equipment-types" routerLinkActive="active-link">
+                        <i class="bi bi-cpu"></i> Quản lý Mẫu thiết bị
+                    </a>
+                </li>
+                <li>
+                    <a routerLink="/admin/equipment" routerLinkActive="active-link">
+                        <i class="bi bi-qr-code"></i> Quản lý Thiết bị vật lý
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            <router-outlet></router-outlet>
+        </main>
+
+    </div>
+
+    <footer class="main-footer">
+        © 2026 — Hệ thống quản lý Lab IoT (Admin Infrastructure)
+    </footer>
+
+</div>

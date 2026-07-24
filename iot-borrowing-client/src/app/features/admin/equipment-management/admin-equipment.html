@@ -1,0 +1,266 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1"><i class="bi bi-qr-code text-danger me-2"></i>Quản Lý Thiết Bị Vật Lý (Equipment - Cấp 3)</h2>
+            <p class="text-muted small mb-0">Quản lý các con thiết bị thực tế dán nhãn AssetCode kế thừa tự động (Ví dụ: SS-NN-001)</p>
+        </div>
+        <div>
+            <button class="btn btn-primary fw-semibold shadow-sm" (click)="openBulkModal()">
+                <i class="bi bi-plus-circle-fill me-1"></i> Thêm Hàng Loạt Theo Mẫu
+            </button>
+        </div>
+    </div>
+
+    <!-- Bộ lọc & Tìm kiếm 3 Cấp -->
+    <div class="card mb-4 border-0 shadow-sm bg-white rounded-3">
+        <div class="card-body p-3">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0"
+                            placeholder="Mã Asset, tên thiết bị..." [(ngModel)]="searchTerm"
+                            (keyup.enter)="onSearch()">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" [(ngModel)]="selectedCategoryId" (change)="onCategoryFilterChange()">
+                        <option [value]="0">-- Tất cả danh mục --</option>
+                        <option *ngFor="let cat of categories" [value]="cat.id">[{{ cat.code }}] {{ cat.name }}</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" [(ngModel)]="selectedEquipmentTypeId" (change)="loadEquipment()">
+                        <option [value]="0">-- Tất cả mẫu thiết bị --</option>
+                        <option *ngFor="let type of filteredEquipmentTypesForFilter" [value]="type.id">[{{ type.categoryCode }}-{{ type.code }}] {{ type.name }}</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" [(ngModel)]="selectedStatusFilter" (change)="loadEquipment()">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="Available">Available (Sẵn có)</option>
+                        <option value="Borrowed">Borrowed (Đang mượn)</option>
+                        <option value="Maintenance">Maintenance (Bảo trì)</option>
+                        <option value="Reserved">Reserved (Đã đặt trước)</option>
+                        <option value="Lost">Lost (Thất lạc)</option>
+                        <option value="Disabled">Disabled (Đã khóa/Tắt)</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button class="btn btn-dark w-100" (click)="onSearch()">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <div class="text-muted mt-2 small">Đang tải dữ liệu kho thiết bị vật lý...</div>
+    </div>
+
+    <!-- Bảng danh sách thiết bị Cấp 3 -->
+    <div class="table-responsive rounded-3 border bg-white shadow-sm" *ngIf="!isLoading">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr class="text-uppercase fs-7">
+                    <th style="width: 15%">Mã AssetCode</th>
+                    <th style="width: 25%">Tên Thiết Bị Thực Tế</th>
+                    <th style="width: 25%">Mẫu Thiết Bị (EquipmentType)</th>
+                    <th style="width: 15%">Danh Mục</th>
+                    <th style="width: 10%">Trạng Thái</th>
+                    <th style="width: 10%" class="text-center">Thao Tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let eq of pagedEquipments">
+                    <td>
+                        <span class="fw-bold font-monospace text-dark fs-6">{{ eq.assetCode }}</span>
+                    </td>
+                    <td class="fw-semibold">{{ eq.name }}</td>
+                    <td>
+                        <span class="fw-bold text-dark"><i class="bi bi-cpu text-primary me-1"></i>{{ eq.equipmentTypeName || 'Mẫu chưa rõ' }}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">
+                            <i class="bi bi-folder me-1 text-warning"></i>{{ eq.categoryName || 'Danh mục chưa rõ' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge" [ngClass]="{
+                            'bg-success': eq.status === 'Available',
+                            'bg-warning text-dark': eq.status === 'Reserved' || eq.status === 'Borrowed',
+                            'bg-danger': eq.status === 'Maintenance' || eq.status === 'Lost',
+                            'bg-secondary': eq.status === 'Disabled'
+                        }">
+                            {{ eq.status }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditModal(eq)" title="Chỉnh sửa">
+                            <i class="bi bi-pencil me-1"></i>Sửa
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" (click)="openDeleteModal(eq)" title="Xóa thiết bị">
+                            <i class="bi bi-trash me-1"></i>Xóa
+                        </button>
+                    </td>
+                </tr>
+                <tr *ngIf="equipments.length === 0">
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        Không tìm thấy thiết bị vật lý nào phù hợp với bộ lọc.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Thanh Phân Trang Gọn Đẹp Với Dấu ... -->
+        <div class="d-flex justify-content-between align-items-center p-3 border-top bg-light flex-wrap gap-2" *ngIf="equipments.length > 0">
+            <span class="text-muted small text-nowrap">
+                Hiển thị <strong>{{ (currentPage - 1) * pageSize + 1 }}</strong> - <strong>{{ currentPage * pageSize > equipments.length ? equipments.length : currentPage * pageSize }}</strong> trên tổng số <strong>{{ equipments.length }}</strong> thiết bị vật lý
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                    <button class="page-link text-dark" (click)="goToPage(currentPage - 1)">Trước</button>
+                </li>
+                <li class="page-item" *ngFor="let p of visiblePages" [class.active]="p === currentPage" [class.disabled]="p === '...'">
+                    <button class="page-link" (click)="p !== '...' && goToPage(p)">{{ p }}</button>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                    <button class="page-link text-dark" (click)="goToPage(currentPage + 1)">Sau</button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal Thêm Hàng Loạt Thiết Bị Với Mã Kế Thừa -->
+    <div class="modal fade show d-block" *ngIf="showBulkModal" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-boxes me-2"></i>Thêm Hàng Loạt Thiết Bị Thực Tế Kế Thừa Mã</h5>
+                    <button type="button" class="btn-close btn-close-white" (click)="closeBulkModal()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div *ngIf="bulkError" class="alert alert-danger mb-3">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ bulkError }}
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Mẫu Thiết Bị Cấp 2 (EquipmentType) <span class="text-danger">*</span></label>
+                            <select class="form-select" [(ngModel)]="bulk.categoryId" (change)="onBulkTypeChange()">
+                                <option *ngFor="let type of equipmentTypes" [value]="type.id">[{{ type.categoryCode }}-{{ type.code }}] {{ type.name }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Tên Đặt Cho Thiết Bị</label>
+                            <input type="text" class="form-control" [(ngModel)]="bulk.name">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Số Lượng Thêm (1-100 con) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" min="1" max="100" [(ngModel)]="bulk.count">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-secondary">Tùy Chọn Tiền Tố (Để trống = Kế thừa tự động)</label>
+                            <input type="text" class="form-control" placeholder="Mặc định tự sinh CategoryCode-TypeCode-" [(ngModel)]="bulk.prefix">
+                        </div>
+                    </div>
+
+                    <div class="bg-light p-3 rounded border text-muted small">
+                        <strong>Xem trước Mã AssetCode sinh tự động:</strong>
+                        <span class="text-primary font-monospace fw-bold ms-2">
+                            {{ getSelectedEquipmentTypeCodePreview() }}
+                        </span>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closeBulkModal()">Hủy Bỏ</button>
+                    <button type="button" class="btn btn-primary px-4 fw-bold" (click)="onBulkCreate()" [disabled]="isBulkSaving">
+                        <span *ngIf="isBulkSaving" class="spinner-border spinner-border-sm me-1"></span>
+                        Tạo {{ bulk.count }} Thiết Bị
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chỉnh Sửa Thiết Bị (Admin) -->
+    <div class="modal fade show d-block" *ngIf="showEditModal" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Cập Nhật Thông Tin Thiết Bị</h5>
+                    <button type="button" class="btn-close btn-close-white" (click)="closeEditModal()"></button>
+                </div>
+                <div class="modal-body p-4" *ngIf="editingEquipment">
+                    <div *ngIf="editError" class="alert alert-danger mb-3">{{ editError }}</div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Tên Thiết Bị</label>
+                        <input type="text" class="form-control" [(ngModel)]="editForm.name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Mã Thiết Bị (Asset Code)</label>
+                        <input type="text" class="form-control font-monospace" [(ngModel)]="editForm.assetCode">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Mẫu Thiết Bị Cấp 2</label>
+                        <select class="form-select" [(ngModel)]="editForm.categoryId">
+                            <option *ngFor="let type of equipmentTypes" [value]="type.id">[{{ type.categoryCode }}-{{ type.code }}] {{ type.name }}</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Trạng Thái Kho</label>
+                        <select class="form-select" [(ngModel)]="editForm.status">
+                            <option value="Available">Available (Sẵn có)</option>
+                            <option value="Borrowed">Borrowed (Đang mượn)</option>
+                            <option value="Maintenance">Maintenance (Bảo trì)</option>
+                            <option value="Reserved">Reserved (Đã đặt trước)</option>
+                            <option value="Lost">Lost (Thất lạc)</option>
+                            <option value="Disabled">Disabled (Đã khóa / Tắt)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closeEditModal()">Hủy Bỏ</button>
+                    <button type="button" class="btn btn-primary px-4" (click)="onSaveEdit()" [disabled]="isEditSaving">
+                        <span *ngIf="isEditSaving" class="spinner-border spinner-border-sm me-1"></span>
+                        Lưu Cập Nhật
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xác Nhận Xóa Thiết Bị (Admin) -->
+    <div class="modal fade show d-block" *ngIf="showDeleteModal" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-octagon-fill me-2"></i>Xác Nhận Xóa Thiết Bị</h5>
+                    <button type="button" class="btn-close btn-close-white" (click)="closeDeleteModal()"></button>
+                </div>
+                <div class="modal-body p-4" *ngIf="deletingEquipment">
+                    <div *ngIf="deleteError" class="alert alert-danger mb-3">{{ deleteError }}</div>
+                    <p class="mb-2">Bạn có chắc chắn muốn xóa thiết bị này khỏi hệ thống không?</p>
+                    <div class="p-3 bg-light rounded border">
+                        <div><strong>Tên:</strong> {{ deletingEquipment.name }}</div>
+                        <div><strong>Mã Asset:</strong> <span class="text-danger fw-bold font-monospace">{{ deletingEquipment.assetCode }}</span></div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary" (click)="closeDeleteModal()">Hủy</button>
+                    <button type="button" class="btn btn-danger" (click)="onConfirmDelete()" [disabled]="isDeleting">
+                        <span *ngIf="isDeleting" class="spinner-border spinner-border-sm me-1"></span>
+                        Xóa Thiết Bị
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
