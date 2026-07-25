@@ -343,7 +343,10 @@ public partial class IotBorrowingContext : DbContext
             new BorrowRequest { Id = 3, UserId = 7, ClassId = 1, ApprovedById = 2, RequestDate = new DateTime(2026, 7, 22), PlanReturnDate = new DateTime(2026, 7, 29), Status = "Approved" },
             new BorrowRequest { Id = 4, UserId = 8, ClassId = 1, ApprovedById = null, RequestDate = new DateTime(2026, 7, 24), PlanReturnDate = new DateTime(2026, 7, 31), Status = "Pending" },
             new BorrowRequest { Id = 5, UserId = 9, ClassId = 1, ApprovedById = 2, RequestDate = new DateTime(2026, 7, 1), PlanReturnDate = new DateTime(2026, 7, 8), ActualReturnDate = new DateTime(2026, 7, 7), Status = "Completed" },
-            new BorrowRequest { Id = 6, UserId = 10, ClassId = 1, ApprovedById = 2, RequestDate = new DateTime(2026, 7, 5), PlanReturnDate = new DateTime(2026, 7, 12), Status = "Rejected" }
+            new BorrowRequest { Id = 6, UserId = 10, ClassId = 1, ApprovedById = 2, RequestDate = new DateTime(2026, 7, 5), PlanReturnDate = new DateTime(2026, 7, 12), Status = "Rejected" },
+            new BorrowRequest { Id = 7, UserId = 11, ClassId = 1, ApprovedById = 2, RequestDate = new DateTime(2026, 7, 8), PlanReturnDate = new DateTime(2026, 7, 15), Status = "Overdue" },
+            new BorrowRequest { Id = 8, UserId = 12, ClassId = 1, ApprovedById = 2, RequestDate = new DateTime(2026, 7, 11), PlanReturnDate = new DateTime(2026, 7, 19), Status = "Overdue" },
+            new BorrowRequest { Id = 9, UserId = 17, ClassId = 2, ApprovedById = 2, RequestDate = new DateTime(2026, 7, 13), PlanReturnDate = new DateTime(2026, 7, 21), Status = "Overdue" }
         );
 
         // 2.9 Seed BorrowRequestDetail liên kết thiết bị với đơn mượn
@@ -354,14 +357,15 @@ public partial class IotBorrowingContext : DbContext
             new BorrowRequestDetail { Id = 4, BorrowRequestId = 2, EquipmentId = 32, InitialCondition = "Tốt", Note = "Đo khoảng cách siêu âm" },
             new BorrowRequestDetail { Id = 5, BorrowRequestId = 3, EquipmentId = 12, InitialCondition = "Mới", Note = "Thực hành Wi-Fi Bluetooth" },
             new BorrowRequestDetail { Id = 6, BorrowRequestId = 4, EquipmentId = 17, InitialCondition = "Mới", Note = "Đăng ký mượn mới" },
-            new BorrowRequestDetail { Id = 7, BorrowRequestId = 5, EquipmentId = 3, InitialCondition = "Tốt", ReturnCondition = "Bình thường", Note = "Đã hoàn thành mượn trả" }
+            new BorrowRequestDetail { Id = 7, BorrowRequestId = 5, EquipmentId = 3, InitialCondition = "Tốt", ReturnCondition = "Bình thường", Note = "Đã hoàn thành mượn trả" },
+            new BorrowRequestDetail { Id = 8, BorrowRequestId = 7, EquipmentId = 14, InitialCondition = "Tốt", Note = "Dùng thực hành ESP32" },
+            new BorrowRequestDetail { Id = 9, BorrowRequestId = 8, EquipmentId = 27, InitialCondition = "Tốt", Note = "Đo quang trở LDR" },
+            new BorrowRequestDetail { Id = 10, BorrowRequestId = 9, EquipmentId = 42, InitialCondition = "Tốt", Note = "Điều khiển động cơ Servo SG90" }
         );
 
-        // 2.10 Seed Penalties
+        // 2.10 Seed Penalties (Để trống các đơn quá hạn để người dùng có thể tự do bấm Đánh Phạt thử nghiệm)
         modelBuilder.Entity<Penalty>().HasData(
-            new Penalty { Id = 1, UserId = 5, BorrowRequestId = 1, StartDate = new DateTime(2026, 7, 19), EndDate = new DateTime(2026, 8, 2), PenaltyReason = "Mượn quá hạn 6 ngày (Kit Arduino & Sensor Nhiệt)", Status = "Active" },
-            new Penalty { Id = 2, UserId = 6, BorrowRequestId = 2, StartDate = new DateTime(2026, 7, 21), EndDate = new DateTime(2026, 8, 5), PenaltyReason = "Mượn quá hạn 4 ngày (Cảm biến HC-SR04 & ESP8266)", Status = "Active" },
-            new Penalty { Id = 3, UserId = 17, BorrowRequestId = 5, StartDate = new DateTime(2026, 6, 1), EndDate = new DateTime(2026, 6, 15), PenaltyReason = "Làm rơi hỏng thiết bị khi thực hành", Status = "Resolved" }
+            new Penalty { Id = 1, UserId = 17, BorrowRequestId = 5, StartDate = new DateTime(2026, 6, 1), EndDate = new DateTime(2026, 6, 15), PenaltyReason = "Làm rơi hỏng thiết bị khi thực hành", Status = "Resolved" }
         );
     }
 

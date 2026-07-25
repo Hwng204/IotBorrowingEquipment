@@ -1,29 +1,33 @@
-<div class="container mt-4">
-    <h2 class="fw-bold text-dark mb-4"><i class="bi bi-people"></i> Mượn Thiết Bị Cho Lớp Học (Teacher)</h2>
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-dark mb-4"><i class="bi bi-people me-2"></i> Mượn Thiết Bị Cho Lớp Học (Giảng Viên)</h2>
 
     <!-- Thẻ 1: Thông tin lớp học -->
-    <div class="card mb-4 border-1 rounded-3 shadow-sm bg-white">
+    <div class="card mb-4 border-0 rounded-3 shadow-sm bg-white">
         <div class="card-header bg-light border-bottom">
-            <h5 class="mb-0 fw-bold"><i class="bi bi-diagram-3"></i> Phân Công Trách Nhiệm</h5>
+            <h5 class="mb-0 fw-bold"><i class="bi bi-diagram-3 me-2"></i> Phân Công Lớp Học & Sinh Viên Chịu Trách Nhiệm</h5>
         </div>
-        <div class="card-body">
+        <div class="card-body p-4">
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="text-muted small">Lớp học</label>
-                    <select class="form-select" [(ngModel)]="selectedClassId">
+                    <label class="form-label fw-bold small text-secondary">Chọn Lớp Học <span class="text-danger">*</span></label>
+                    <select class="form-select" [(ngModel)]="selectedClassId" (change)="onClassChange()">
                         <option [value]="null">-- Chọn lớp học --</option>
-                        <option *ngFor="let cls of classes" [value]="cls.id">{{ cls.name }}</option>
+                        <option *ngFor="let cls of classes" [value]="cls.id">{{ cls.className }} ({{ cls.classCode }})</option>
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="text-muted small">Sinh Viên Phụ Trách</label>
-                    <select class="form-select" [(ngModel)]="selectedStudentId">
-                        <option [value]="null">-- Chọn sinh viên --</option>
-                        <option *ngFor="let stu of students" [value]="stu.id">{{ stu.fullName }} ({{ stu.codeIdentify }})</option>
+                    <label class="form-label fw-bold small text-secondary">Sinh Viên Chịu Trách Nhiệm Lớp <span class="text-danger">*</span></label>
+                    <select class="form-select" [(ngModel)]="selectedStudentId" [disabled]="!selectedClassId">
+                        <option [value]="null" *ngIf="!selectedClassId">-- Vui lòng chọn lớp học trước --</option>
+                        <option [value]="null" *ngIf="selectedClassId && studentsOfSelectedClass.length > 0">-- Chọn sinh viên thuộc lớp --</option>
+                        <option [value]="null" *ngIf="selectedClassId && studentsOfSelectedClass.length === 0">-- Lớp học này chưa có sinh viên --</option>
+                        <option *ngFor="let stu of studentsOfSelectedClass" [value]="stu.id">
+                            {{ stu.codeIdentify }} - {{ stu.fullName }} ({{ stu.email }})
+                        </option>
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="text-muted small">Ngày hẹn trả dự kiến</label>
+                    <label class="form-label fw-bold small text-secondary">Ngày Hẹn Trả Dự Kiến <span class="text-danger">*</span></label>
                     <input type="date" class="form-control" [(ngModel)]="planReturnDate">
                 </div>
             </div>
@@ -31,51 +35,51 @@
     </div>
 
     <!-- Thẻ 2: Danh sách thiết bị -->
-    <div class="card mb-4 border-1 rounded-3 shadow-sm bg-white">
+    <div class="card mb-4 border-0 rounded-3 shadow-sm bg-white">
         <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold"><i class="bi bi-cpu"></i> Thiết Bị Cần Mượn</h5>
+            <h5 class="mb-0 fw-bold"><i class="bi bi-cpu me-2"></i> Danh Sách Thiết Bị Mượn Cho Lớp</h5>
         </div>
-        <div class="card-body">
+        <div class="card-body p-4">
             
             <div class="row g-2 align-items-end mb-4 bg-light p-3 rounded-3 border">
                 <div class="col-md-6">
-                    <label>Danh Mục Thiết Bị</label>
+                    <label class="form-label fw-bold small text-secondary">Chọn Danh Mục Thiết Bị Kho</label>
                     <select class="form-select" [(ngModel)]="selectedCategory">
-                        <option value="">-- Chọn danh mục --</option>
-                        <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }} (Sẵn sàng: {{ cat.count }})</option>
+                        <option value="">-- Chọn danh mục thiết bị --</option>
+                        <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }} (Khả dụng trong kho: {{ cat.count }})</option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label>Số lượng</label>
+                    <label class="form-label fw-bold small text-secondary">Số Lượng Cần Mượn</label>
                     <input type="number" class="form-control" [(ngModel)]="selectedQuantity" min="1">
                 </div>
                 <div class="col-md-3">
-                    <button class="btn btn-outline-dark w-100" (click)="addToCart()"><i class="bi bi-plus"></i> Thêm Vào Danh Sách</button>
+                    <button class="btn btn-dark w-100 fw-semibold" (click)="addToCart()"><i class="bi bi-plus-lg me-1"></i> Thêm Vào Đơn Mượn</button>
                 </div>
             </div>
 
             <div class="table-responsive border rounded-3">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                    <thead class="table-light fs-7 text-uppercase">
                         <tr>
-                            <th>Danh Mục Thiết Bị</th>
-                            <th>Số Lượng Yêu Cầu</th>
+                            <th style="width: 55%">Tên Danh Mục Thiết Bị</th>
+                            <th style="width: 30%">Số Lượng Yêu Cầu Mượn</th>
                             <th class="text-center" style="width: 15%">Thao Tác</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let item of cart; let i = index">
-                            <td class="fw-semibold text-dark">{{ item.categoryName }}</td>
+                            <td class="fw-bold text-dark">{{ item.categoryName }}</td>
                             <td>
-                                <span class="badge bg-primary fs-6">{{ item.quantity }}</span>
+                                <span class="badge bg-dark font-monospace fs-6 px-3 py-1 text-warning">{{ item.quantity }} thiết bị</span>
                             </td>
                             <td class="text-center">
-                                <button class="btn btn-sm btn-danger" (click)="removeFromCart(i)"><i class="bi bi-trash"></i> Xóa</button>
+                                <button class="btn btn-sm btn-outline-danger px-3" (click)="removeFromCart(i)">Xóa Món</button>
                             </td>
                         </tr>
                         <tr *ngIf="cart.length === 0">
                             <td colspan="3" class="text-center py-4 text-muted">
-                                Chưa có thiết bị nào trong danh sách mượn.
+                                Chưa có thiết bị nào trong đơn mượn của lớp.
                             </td>
                         </tr>
                     </tbody>
@@ -83,7 +87,7 @@
             </div>
 
             <div class="d-flex justify-content-end mt-4">
-                <button class="btn btn-success px-5 py-2 fw-bold" (click)="submitRequest()"><i class="bi bi-check2-circle"></i> Gửi Yêu Cầu Mượn</button>
+                <button class="btn btn-success px-5 py-2 fw-bold fs-6" (click)="submitRequest()">Gửi Yêu Cầu Mượn Cho Lớp</button>
             </div>
 
         </div>

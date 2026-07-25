@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using IotBorrowing_PRN232.Infrastructure.Data;
 using IotBorrowing_PRN232.Core.Application.Interfaces;
@@ -12,8 +13,18 @@ using IotBorrowing_PRN232.Core.Application.Dtos;
 using IotBorrowing_PRN232.Infrastructure.Middleware;
 using IotBorrowing_PRN232.Infrastructure.Grpc;
 using IotBorrowingManagement.Services.User;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Cấu hình Kestrel 2 cổng riêng biệt chuẩn Microsoft cho unencrypted HTTP:
+// Port 5034: Dành cho HTTP/1.1 (REST API / OData / Angular)
+// Port 5035: Dành riêng cho Native gRPC Stream (HTTP/2 Unencrypted H2C)
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenLocalhost(5034, o => o.Protocols = HttpProtocols.Http1AndHttp2);
+    options.ListenLocalhost(5035, o => o.Protocols = HttpProtocols.Http2);
+});
 
 builder.Services.AddDbContext<IotBorrowingContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("MyCnn")));
@@ -38,7 +49,28 @@ static IEdmModel GetEdmModel()
     return builder.GetEdmModel();
 }
 
-builder.Services.AddControllers().AddOData(opt => opt.Select().Filter().OrderBy().Expand().Count().SetMaxTop(100).AddRouteComponents("odata", GetEdmModel()));
+builder.Services.AddControllers(options =>
+{
+    options.RespectBrowserAcceptHeader = true; // Cho phép Content Negotiation qua Header Accept: application/xml
+    options.OutputFormatters.Insert(0, new Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter());
+})
+.AddXmlSerializerFormatters() // Hỗ trợ Media Formatter XML (Input & Output)
+.AddXmlDataContractSerializerFormatters()
+.AddOData(opt => opt.Select().Filter().OrderBy().Expand().Count().SetMaxTop(100).AddRouteComponents("odata", GetEdmModel()));
+
+// Đảm bảo Content Negotiation hoạt động đúng: Default JSON cho */*, trả XML khi client truyền Accept: application/xml
+builder.Services.Configure<MvcOptions>(options =>
+{
+    options.RespectBrowserAcceptHeader = true;
+    options.OutputFormatters.Add(new Microsoft.AspNetCore.Mvc.Formatters.XmlDataContractSerializerOutputFormatter());
+
+    var odataOutputFormatters = options.OutputFormatters.OfType<Microsoft.AspNetCore.OData.Formatter.ODataOutputFormatter>().ToList();
+    foreach (var formatter in odataOutputFormatters)
+    {
+        formatter.SupportedMediaTypes.Remove(Microsoft.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/xml"));
+        formatter.SupportedMediaTypes.Remove(Microsoft.Net.Http.Headers.MediaTypeHeaderValue.Parse("text/xml"));
+    }
+});
 
 var jwtKey = builder.Configuration["Jwt:Key"]!;
 builder.Services.AddAuthentication(options =>

@@ -28,8 +28,15 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
             if (!int.TryParse(userIdStr, out int userId))
                 return Unauthorized();
 
-            var result = await _borrowRequestService.CreateBorrowRequestAsync(userId, userRole ?? "", request);
-            return Ok(result);
+            try
+            {
+                var result = await _borrowRequestService.CreateBorrowRequestAsync(userId, userRole ?? "", request);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpGet("api/BorrowRequests/all")]
@@ -68,8 +75,23 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
             if (!int.TryParse(userIdStr, out int userId))
                 return Unauthorized();
 
-            await _borrowRequestService.CancelBorrowRequestAsync(id, userId);
-            return Ok(new { message = "Request cancelled successfully" });
+            try
+            {
+                await _borrowRequestService.CancelBorrowRequestAsync(id, userId);
+                return Ok(new { message = "Hủy đơn mượn thành công!" });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
     }
 }

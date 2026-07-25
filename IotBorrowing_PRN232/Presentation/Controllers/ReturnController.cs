@@ -47,5 +47,12 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
             await _service.ReturnEquipmentAsync(id, staffId, request);
             return Ok(new { message = "Returned successfully" });
         }
+
+        [HttpPost("penalty")]
+        public async Task<IActionResult> CreatePenalty([FromBody] CreatePenaltyDto request)
+        {
+            await _service.CreatePenaltyAsync(request);
+            return Ok(new { message = "Đã áp dụng án phạt vi phạm thành công!" });
+        }
     }
 }

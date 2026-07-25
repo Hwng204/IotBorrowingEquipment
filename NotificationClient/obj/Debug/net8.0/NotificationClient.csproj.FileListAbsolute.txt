@@ -21,3 +21,4 @@ D:\FPT\2026 - Summer\PRN232\Project\IotBorrowingManagement\NotificationClient\ob
 D:\FPT\2026 - Summer\PRN232\Project\IotBorrowingManagement\NotificationClient\obj\Debug\net8.0\NotificationClient.pdb
 D:\FPT\2026 - Summer\PRN232\Project\IotBorrowingManagement\NotificationClient\obj\Debug\net8.0\NotificationClient.genruntimeconfig.cache
 D:\FPT\2026 - Summer\PRN232\Project\IotBorrowingManagement\NotificationClient\obj\Debug\net8.0\ref\NotificationClient.dll
+D:\FPT\2026 - Summer\PRN232\Project\IotBorrowingManagement\NotificationClient\bin\Debug\net8.0\Grpc.Net.Client.Web.dll

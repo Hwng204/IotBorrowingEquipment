@@ -29,6 +29,7 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
 
         // Standard REST Endpoint: GET /api/equipment
         [HttpGet("api/equipment")]
+        [Produces("application/json", "application/xml")]
         public async Task<IActionResult> GetAllEquipmentApi(
             [FromQuery] int? categoryId,
             [FromQuery] int? equipmentTypeId,
@@ -58,13 +59,15 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
                 query = query.Where(e => e.Name.Contains(term) || e.AssetCode.Contains(term));
             }
 
-            var list = await query.ToListAsync();
+            var list = await query.ToArrayAsync();
             return Ok(list);
         }
 
         // 1. Admin duy nhất có quyền thêm hàng loạt thiết bị theo danh mục & số lượng
         [HttpPost("api/equipment/bulk")]
         [Authorize(Roles = "Admin")]
+        [Consumes("application/json", "application/xml")]
+        [Produces("application/json", "application/xml")]
         public async Task<IActionResult> BulkCreate([FromBody] BulkCreateEquipmentDto request)
         {
             if (!ModelState.IsValid)
@@ -104,7 +107,7 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
 
         // 3. Admin cập nhật chi tiết thiết bị (Tên, Mã, Danh mục, Trạng thái)
         [HttpPut("api/equipment/{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Staff")]
         public async Task<IActionResult> UpdateEquipment(int id, [FromBody] UpdateEquipmentDto dto)
         {
             if (!ModelState.IsValid)

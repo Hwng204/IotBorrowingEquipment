@@ -23,8 +23,8 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                     .ThenInclude(d => d.Equipment)
                 .FirstOrDefaultAsync(r => r.Id == requestId);
 
-            if (request == null) throw new ArgumentException("Request not found");
-            if (request.Status != "Pending") throw new InvalidOperationException("Can only approve pending requests");
+            if (request == null) throw new ArgumentException("Không tìm thấy đơn mượn.");
+            if (request.Status != "Pending") throw new InvalidOperationException("Chỉ được duyệt các đơn mượn ở trạng thái Chờ Duyệt.");
 
             request.Status = "Approved";
             request.ApprovedById = staffId;
@@ -44,8 +44,8 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                     .ThenInclude(d => d.Equipment)
                 .FirstOrDefaultAsync(r => r.Id == requestId);
 
-            if (request == null) throw new ArgumentException("Request not found");
-            if (request.Status != "Pending") throw new InvalidOperationException("Can only reject pending requests");
+            if (request == null) throw new ArgumentException("Không tìm thấy đơn mượn.");
+            if (request.Status != "Pending") throw new InvalidOperationException("Chỉ được từ chối các đơn mượn ở trạng thái Chờ Duyệt.");
 
             request.Status = "Rejected";
             request.ApprovedById = staffId;
@@ -65,8 +65,8 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                     .ThenInclude(d => d.Equipment)
                 .FirstOrDefaultAsync(r => r.Id == requestId);
 
-            if (request == null) throw new ArgumentException("Request not found");
-            if (request.Status != "Approved") throw new InvalidOperationException("Only approved requests can be returned");
+            if (request == null) throw new ArgumentException("Không tìm thấy đơn mượn.");
+            if (request.Status != "Approved" && request.Status != "Overdue") throw new InvalidOperationException("Chỉ được xử lý nhận trả các đơn mượn Đang Mượn hoặc Quá Hạn.");
 
             request.ActualReturnDate = dto.ActualReturnDate;
             bool isOverdue = dto.ActualReturnDate > request.PlanReturnDate;
@@ -75,11 +75,12 @@ namespace IotBorrowing_PRN232.Core.Application.Services
             if (isOverdue)
             {
                 request.Status = "Overdue";
+                int targetUserId = request.ResponsibleStudentId.HasValue ? request.ResponsibleStudentId.Value : request.UserId;
                 var penalty = new Penalty
                 {
-                    UserId = request.UserId, // Actually, maybe we should penalize ResponsibleStudentId if it's not null. For simplicity, apply to the request owner (UserId) per default logic.
+                    UserId = targetUserId,
                     BorrowRequestId = request.Id,
-                    PenaltyReason = "Late return",
+                    PenaltyReason = "Trả thiết bị quá hạn quy định",
                     StartDate = DateTime.Now,
                     EndDate = DateTime.Now.AddDays(14),
                     Status = "Active"
@@ -101,13 +102,14 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                         hasDamaged = true;
                         detail.Equipment.Status = "Maintenance";
 
+                        int targetUserId = request.ResponsibleStudentId.HasValue ? request.ResponsibleStudentId.Value : request.UserId;
                         var penalty = new Penalty
                         {
-                            UserId = request.UserId,
+                            UserId = targetUserId,
                             BorrowRequestId = request.Id,
-                            PenaltyReason = $"Equipment damaged: {detail.Equipment.Name}",
+                            PenaltyReason = $"Thiết bị hư hỏng / mất mát: {detail.Equipment.Name}",
                             StartDate = DateTime.Now,
-                            EndDate = DateTime.Now.AddDays(14), // Assuming 2 weeks for damaged as well, or as required
+                            EndDate = DateTime.Now.AddDays(14),
                             Status = "Active"
                         };
                         _context.Penalties.Add(penalty);
@@ -120,17 +122,33 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                 }
             }
 
-            if (!isOverdue && !hasDamaged)
+            request.Status = "Completed";
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task CreatePenaltyAsync(CreatePenaltyDto dto)
+        {
+            var user = await _context.Users.FindAsync(dto.UserId);
+            if (user == null)
             {
-                request.Status = "Completed";
-            }
-            else if (!isOverdue && hasDamaged)
-            {
-                // If damaged but returned on time, status can still be considered completed or we can leave it as completed but with penalty
-                request.Status = "Completed";
+                throw new InvalidOperationException("Không tìm thấy người dùng cần đánh phạt.");
             }
 
+            var days = dto.PenaltyDays > 0 ? dto.PenaltyDays : 14;
+            var penalty = new Penalty
+            {
+                UserId = dto.UserId,
+                BorrowRequestId = dto.BorrowRequestId.HasValue ? dto.BorrowRequestId.Value : 1,
+                PenaltyReason = string.IsNullOrWhiteSpace(dto.PenaltyReason) ? "Đánh phạt vi phạm mượn thiết bị quá hạn" : dto.PenaltyReason.Trim(),
+                StartDate = DateTime.Now,
+                EndDate = DateTime.Now.AddDays(days),
+                Status = "Active"
+            };
+
+            _context.Penalties.Add(penalty);
             await _context.SaveChangesAsync();
+
+            _notificationService.NotifyPenalty(penalty.UserId, dto.BorrowRequestId ?? 0, penalty.PenaltyReason, penalty.EndDate);
         }
     }
 }

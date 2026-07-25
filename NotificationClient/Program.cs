@@ -13,22 +13,24 @@ namespace NotificationClient
             Console.WriteLine("    IoT Lab Notification Client (gRPC)  ");
             Console.WriteLine("========================================");
 
-            // Connect to the gRPC server (Web API default URL for HTTPS is usually 5001 or HTTP 5000)
-            // Note: Update the URL if your Web API is running on a different port (check Properties/launchSettings.json)
-            var channel = GrpcChannel.ForAddress("http://localhost:5034");
+            // Bật cờ cho phép kết nối gRPC HTTP/2 không qua TLS
+            AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+
+            // Kết nối cổng 5035 dành riêng cho gRPC HTTP/2 Native
+            var channel = GrpcChannel.ForAddress("http://localhost:5035");
             var client = new PenaltyNotification.PenaltyNotificationClient(channel);
 
-            Console.WriteLine("Connecting to gRPC Server at http://localhost:5034...");
+            Console.WriteLine("Connecting to gRPC Server at http://localhost:5035...");
             Console.WriteLine("Waiting for notifications...\n");
 
             var cts = new CancellationTokenSource();
 
             try
             {
-                // Call the server streaming endpoint
+                // Gọi endpoint server streaming kết nối nhận thông báo vi phạm án phạt thời gian thực
                 using var call = client.StreamPenalties(new Empty(), cancellationToken: cts.Token);
 
-                // Read incoming messages asynchronously
+                // Lắng nghe stream bất đồng bộ
                 await foreach (var message in call.ResponseStream.ReadAllAsync(cts.Token))
                 {
                     Console.ForegroundColor = ConsoleColor.Red;

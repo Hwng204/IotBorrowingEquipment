@@ -21,6 +21,7 @@ import { AdminUserManagement } from './features/admin/user-management/admin-user
 import { AdminEquipmentComponent } from './features/admin/equipment-management/admin-equipment';
 import { AdminCategoryComponent } from './features/admin/category-management/admin-category';
 import { AdminEquipmentTypeComponent } from './features/admin/equipment-type-management/admin-equipment-type';
+import { ClassManagementComponent } from './features/admin/class-management/class-management';
 import { UserProfileComponent } from './features/shared/profile/profile';
 
 export const appRoutes: Routes = [
@@ -56,6 +57,7 @@ export const appRoutes: Routes = [
         children: [
             { path: 'dashboard', component: AdminDashboardComponent },
             { path: 'users', component: AdminUserManagement },
+            { path: 'classes', component: ClassManagementComponent },
             { path: 'categories', component: AdminCategoryComponent },
             { path: 'equipment-types', component: AdminEquipmentTypeComponent },
             { path: 'equipment', component: AdminEquipmentComponent },

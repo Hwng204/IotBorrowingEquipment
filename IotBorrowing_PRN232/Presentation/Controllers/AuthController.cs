@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using IotBorrowing_PRN232.Core.Application.Dtos;
 using IotBorrowing_PRN232.Core.Application.Interfaces;
@@ -19,23 +19,38 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
-            var result = await _authService.LoginAsync(loginDto);
+            try
+            {
+                var result = await _authService.LoginAsync(loginDto);
 
-            if (result == null)
-                return Unauthorized(new { message = "Invalid email or password!" }); 
+                if (result == null)
+                    return Unauthorized(new { message = "Invalid email or password!" }); 
 
-            return Ok(result); 
+                return Ok(result); 
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { message = ex.Message, detail = ex.ToString() });
+            }
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
-            var isSuccess = await _authService.RegisterAsync(registerDto);
+            try
+            {
+                var isSuccess = await _authService.RegisterAsync(registerDto);
 
-            if (!isSuccess)
-                return BadRequest(new { message = "Email hoặc Mã sinh viên đã tồn tại trên hệ thống!" });
+                if (!isSuccess)
+                    return BadRequest(new { message = "Email hoặc Mã sinh viên đã tồn tại trên hệ thống!" });
 
-            return Ok(new { message = "Đăng ký tài khoản thành công!" });
+                return Ok(new { message = "Đăng ký tài khoản thành công!" });
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException?.Message ?? ex.Message;
+                return StatusCode(500, new { message = $"Đăng ký thất bại: {msg}" });
+            }
         }
 
         [HttpPost("logout")]
