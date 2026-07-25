@@ -14,6 +14,7 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
         public ReportsController(IReportService reportService)
         {
             _reportService = reportService;
+            
         }
 
         [HttpGet("borrow-summary")]

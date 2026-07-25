@@ -1,0 +1,1962 @@
+{
+  "info": {
+    "_postman_id": "b2c3d4e5-f6a7-8901-bcde-f23456789012",
+    "name": "IotBorrowing PRN232 API (Role-Based & OData)",
+    "description": "Collection test theo phân quyền 4 role: Admin, Staff, Teacher, User & OData Endpoints.\n\nCHẠY COLLECTION RUNNER THEO THỨ TỰ FOLDER: 0 → 1 → 2 → 3 → 4 → 5\n\nTài khoản seed (password: 123456):\n- Admin: admin@iotborrow.com\n- Staff: staff@iotborrow.com\n- Teacher: giaonv@fpt.edu.vn\n- Student (sạch): student6@fpt.edu.vn\n- Student (pending): student4@fpt.edu.vn\n\nLưu ý: Approve/Reject/Cancel/Return chỉ thành công 1 lần trên DB seed. Reset DB nếu chạy lại.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5034/api"
+    },
+    {
+      "key": "odataUrl",
+      "value": "http://localhost:5034/odata"
+    },
+    {
+      "key": "jwt_admin",
+      "value": ""
+    },
+    {
+      "key": "jwt_staff",
+      "value": ""
+    },
+    {
+      "key": "jwt_teacher",
+      "value": ""
+    },
+    {
+      "key": "jwt_student",
+      "value": ""
+    },
+    {
+      "key": "jwt_student_pending",
+      "value": ""
+    },
+    {
+      "key": "last_borrow_request_id",
+      "value": "4"
+    },
+    {
+      "key": "last_teacher_borrow_request_id",
+      "value": "4"
+    },
+    {
+      "key": "last_category_id",
+      "value": ""
+    },
+    {
+      "key": "last_equipment_type_id",
+      "value": ""
+    },
+    {
+      "key": "last_equipment_id",
+      "value": ""
+    },
+    {
+      "key": "last_class_id",
+      "value": ""
+    },
+    {
+      "key": "random_email",
+      "value": "test@fpt.edu.vn"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Auth - Login All Roles",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Admin login thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    var token = pm.response.json().token;",
+                  "    pm.collectionVariables.set('jwt_admin', token);",
+                  "    pm.environment.set('jwt_admin', token);",
+                  "    pm.globals.set('jwt_admin', token);",
+                  "    pm.test('Role là Admin', () => pm.expect(pm.response.json().role).to.eql('Admin'));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@iotborrow.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/Auth/login"
+          }
+        },
+        {
+          "name": "Login Staff",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Staff login thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    var token = pm.response.json().token;",
+                  "    pm.collectionVariables.set('jwt_staff', token);",
+                  "    pm.environment.set('jwt_staff', token);",
+                  "    pm.globals.set('jwt_staff', token);",
+                  "    pm.test('Role là Staff', () => pm.expect(pm.response.json().role).to.eql('Staff'));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staff@iotborrow.com\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/Auth/login"
+          }
+        },
+        {
+          "name": "Login Teacher",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Teacher login thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    var token = pm.response.json().token;",
+                  "    pm.collectionVariables.set('jwt_teacher', token);",
+                  "    pm.environment.set('jwt_teacher', token);",
+                  "    pm.globals.set('jwt_teacher', token);",
+                  "    pm.test('Role là Teacher', () => pm.expect(pm.response.json().role).to.eql('Teacher'));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"giaonv@fpt.edu.vn\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/Auth/login"
+          }
+        },
+        {
+          "name": "Login Student (Clean - student6)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student login thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    var token = pm.response.json().token;",
+                  "    pm.collectionVariables.set('jwt_student', token);",
+                  "    pm.environment.set('jwt_student', token);",
+                  "    pm.globals.set('jwt_student', token);",
+                  "    pm.test('Role là User', () => pm.expect(pm.response.json().role).to.eql('User'));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student6@fpt.edu.vn\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/Auth/login"
+          }
+        },
+        {
+          "name": "Login Student (Pending Owner - student4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Student4 login thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    var token = pm.response.json().token;",
+                  "    pm.collectionVariables.set('jwt_student_pending', token);",
+                  "    pm.environment.set('jwt_student_pending', token);",
+                  "    pm.globals.set('jwt_student_pending', token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student4@fpt.edu.vn\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/Auth/login"
+          }
+        },
+        {
+          "name": "Register (Public)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('random_email', 'student_test_' + Date.now() + '@fpt.edu.vn');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Register thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test Student Auto\",\n  \"email\": \"{{random_email}}\",\n  \"password\": \"123456\",\n  \"codeIdentify\": \"HE999999\"\n}"
+            },
+            "url": "{{baseUrl}}/Auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Public APIs (No Auth)",
+      "item": [
+        {
+          "name": "Get Equipment Types",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/EquipmentTypes?categoryId=1"
+          }
+        },
+        {
+          "name": "Get Equipment Type By Id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/EquipmentTypes/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Student (User Role)",
+      "item": [
+        {
+          "name": "Get Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Categories"
+          }
+        },
+        {
+          "name": "Get Equipment List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/equipment?status=Available"
+          }
+        },
+        {
+          "name": "Get Classes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Classes"
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Users/profile"
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Student SE One 6\",\n  \"email\": \"student6@fpt.edu.vn\"\n}"
+            },
+            "url": "{{baseUrl}}/Users/profile"
+          }
+        },
+        {
+          "name": "Create Borrow Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tạo đơn mượn thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('last_borrow_request_id', pm.response.json().id);",
+                  "    pm.test('Status Pending', () => pm.expect(pm.response.json().status).to.eql('Pending'));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentTypeId\": 2,\n  \"planReturnDate\": \"2026-08-15T00:00:00\",\n  \"classId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/BorrowRequests",
+            "description": "student6 không có overdue/penalty. equipmentTypeId=2 (ESP8266) còn Available trong kho."
+          }
+        },
+        {
+          "name": "Get My Borrow Requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/BorrowRequests/my"
+          }
+        },
+        {
+          "name": "Cancel Pending Request (student4 owns #4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Hủy đơn thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student_pending}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/BorrowRequests/4/cancel",
+            "description": "student4 (id=8) sở hữu đơn Pending #4 trong seed data."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Teacher Role",
+      "item": [
+        {
+          "name": "Get Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_teacher}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Categories"
+          }
+        },
+        {
+          "name": "Get Equipment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_teacher}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/equipment"
+          }
+        },
+        {
+          "name": "Get Classes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_teacher}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Classes?search=SE1801"
+          }
+        },
+        {
+          "name": "Create Borrow Request (For Class)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Teacher tạo đơn mượn thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('last_teacher_borrow_request_id', pm.response.json().id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_teacher}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentTypeId\": 3,\n  \"planReturnDate\": \"2026-08-20T00:00:00\",\n  \"classId\": 1,\n  \"responsibleStudentId\": 10\n}"
+            },
+            "url": "{{baseUrl}}/BorrowRequests",
+            "description": "Teacher mượn cho lớp SE1801, sinh viên chịu trách nhiệm: student6 (id=10)."
+          }
+        },
+        {
+          "name": "Get My Borrow Requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_teacher}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/BorrowRequests/my"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Staff Role",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Categories"
+          }
+        },
+        {
+          "name": "Get All Equipment Types",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/EquipmentTypes"
+          }
+        },
+        {
+          "name": "Get All Equipment (REST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/equipment"
+          }
+        },
+        {
+          "name": "Update Equipment Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Maintenance\"\n}"
+            },
+            "url": "{{baseUrl}}/equipment/4/status",
+            "description": "Equipment #4 (MCU-ARD-004) status Available trong seed."
+          }
+        },
+        {
+          "name": "Update Equipment Detail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Arduino Uno R3 Kit #004\",\n  \"assetCode\": \"MCU-ARD-004\",\n  \"status\": \"Maintenance\",\n  \"categoryId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/equipment/4",
+            "description": "categoryId thực tế là EquipmentTypeId."
+          }
+        },
+        {
+          "name": "Get All Borrow Requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/BorrowRequests/all?status=Pending"
+          }
+        },
+        {
+          "name": "Approve Student Borrow Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Duyệt đơn thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/Return/{{last_borrow_request_id}}/approve",
+            "description": "Duyệt đơn vừa tạo bởi student6 ở folder 2."
+          }
+        },
+        {
+          "name": "Reject Teacher Borrow Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Từ chối đơn thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/Return/{{last_teacher_borrow_request_id}}/reject",
+            "description": "Từ chối đơn vừa tạo bởi Teacher ở folder 3."
+          }
+        },
+        {
+          "name": "Return Equipment (Request #3 Approved)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Trả thiết bị thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actualReturnDate\": \"2026-07-24T10:00:00\",\n  \"details\": [\n    {\n      \"equipmentId\": 12,\n      \"returnCondition\": \"T\\u1ed1t\",\n      \"note\": \"Tr\\u1ea3 \\u0111\\u00fang h\\u1ea1n\"\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/Return/3/return",
+            "description": "Đơn #3 (Approved) của student3, thiết bị #12 (ESP32-003)."
+          }
+        },
+        {
+          "name": "Create Penalty",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tạo penalty thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 5,\n  \"borrowRequestId\": 1,\n  \"penaltyReason\": \"M\\u01b0\\u1ee3n qu\\u00e1 h\\u1ea1n 6 ng\\u00e0y (Kit Arduino & Sensor Nhi\\u1ec7t)\",\n  \"penaltyDays\": 14\n}"
+            },
+            "url": "{{baseUrl}}/Return/penalty",
+            "description": "student1 (id=5) có đơn Overdue #1, chưa bị phạt trong seed."
+          }
+        },
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Users?pageNumber=1&pageSize=10&role=User"
+          }
+        },
+        {
+          "name": "Get User By Id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Users/10"
+          }
+        },
+        {
+          "name": "Get Borrow Summary Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Reports/borrow-summary"
+          }
+        },
+        {
+          "name": "Get Overdue Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Reports/overdue"
+          }
+        },
+        {
+          "name": "Get Staff Dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Reports/staff-dashboard"
+          }
+        },
+        {
+          "name": "Get Classes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Classes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin Role",
+      "item": [
+        {
+          "name": "Create Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tạo category thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('last_category_id', pm.response.json().id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"TST\",\n  \"name\": \"Test Category Postman\",\n  \"description\": \"Danh m\\u1ee5c test t\\u1ef1 \\u0111\\u1ed9ng\"\n}"
+            },
+            "url": "{{baseUrl}}/Categories"
+          }
+        },
+        {
+          "name": "Delete Category (Created Above)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Xóa category thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/Categories/{{last_category_id}}"
+          }
+        },
+        {
+          "name": "Create Equipment Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tạo equipment type thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('last_equipment_type_id', pm.response.json().id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 1,\n  \"code\": \"TST\",\n  \"name\": \"Test Equipment Type\",\n  \"description\": \"M\\u1eabu test Postman\",\n  \"specification\": \"Spec test\"\n}"
+            },
+            "url": "{{baseUrl}}/EquipmentTypes"
+          }
+        },
+        {
+          "name": "Delete Equipment Type (Created Above)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Xóa equipment type thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/EquipmentTypes/{{last_equipment_type_id}}"
+          }
+        },
+        {
+          "name": "Bulk Create Equipment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Bulk create thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    var items = pm.response.json();",
+                  "    if (items.length > 0) pm.collectionVariables.set('last_equipment_id', items[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prefix\": \"TST-ARD\",\n  \"startNumber\": 1,\n  \"count\": 1,\n  \"categoryId\": 1,\n  \"name\": \"Test Arduino Bulk\"\n}"
+            },
+            "url": "{{baseUrl}}/equipment/bulk",
+            "description": "categoryId = EquipmentTypeId (id=1 Arduino Uno)."
+          }
+        },
+        {
+          "name": "Delete Equipment (Created Above)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Xóa equipment thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/equipment/{{last_equipment_id}}"
+          }
+        },
+        {
+          "name": "Create Class",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tạo lớp thành công', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('last_class_id', pm.response.json().id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classCode\": \"SE999\",\n  \"className\": \"Test Class Auto\",\n  \"teacherId\": 3\n}"
+            },
+            "url": "{{baseUrl}}/Classes"
+          }
+        },
+        {
+          "name": "Add Student To Class",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 6\n}"
+            },
+            "url": "{{baseUrl}}/Classes/{{last_class_id}}/students"
+          }
+        },
+        {
+          "name": "Remove Student From Class",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/Classes/{{last_class_id}}/students/6"
+          }
+        },
+        {
+          "name": "Delete Class (Created Above)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Xóa lớp thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": "{{baseUrl}}/Classes/{{last_class_id}}"
+          }
+        },
+        {
+          "name": "Update User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Student SE One 5 Updated\",\n  \"email\": \"student5@fpt.edu.vn\",\n  \"role\": \"User\",\n  \"codeIdentify\": \"HE180005\",\n  \"status\": \"Active\"\n}"
+            },
+            "url": "{{baseUrl}}/Users/9"
+          }
+        },
+        {
+          "name": "Get Admin Dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/Reports/admin-dashboard"
+          }
+        },
+        {
+          "name": "Upload Image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 hoặc Handle Form', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "description": "Chọn file ảnh (.jpg, .png)"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/Upload/image"
+          }
+        },
+        {
+          "name": "Logout Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Logout thành công', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/Auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. OData Endpoints & Queries",
+      "item": [
+        {
+          "name": "OData Equipment - Basic List",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{odataUrl}}/Equipment",
+            "description": "Lấy danh sách tất cả thiết bị bằng OData"
+          }
+        },
+        {
+          "name": "OData Equipment - $filter & $select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{odataUrl}}/Equipment?$filter=status eq 'Available'&$select=id,name,assetCode,status",
+            "description": "Lọc thiết bị Available và chỉ lấy các trường id, name, assetCode, status"
+          }
+        },
+        {
+          "name": "OData Equipment - $count & $top & $skip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{odataUrl}}/Equipment?$count=true&$top=5&$skip=0",
+            "description": "Đếm tổng số bản ghi và lấy 5 bản ghi đầu tiên"
+          }
+        },
+        {
+          "name": "OData BorrowRequests - Basic List (Admin/Staff)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{odataUrl}}/BorrowRequests",
+            "description": "Lấy danh sách các đơn mượn bằng OData (Chỉ Admin/Staff)"
+          }
+        },
+        {
+          "name": "OData BorrowRequests - $filter & $orderby",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_staff}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{odataUrl}}/BorrowRequests?$filter=status eq 'Pending'&$orderby=requestDate desc",
+            "description": "Lọc các đơn mượn Chờ Duyệt (Pending) và sắp xếp ngày tạo giảm dần"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Content Negotiation (JSON vs XML)",
+      "item": [
+        {
+          "name": "Demo JSON Response (Accept: application/json)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response format là JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/Categories/1",
+            "description": "Client gửi header Accept: application/json -> Server trả dữ liệu dạng JSON"
+          }
+        },
+        {
+          "name": "Demo XML Response (Accept: application/xml)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response format là XML', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_student}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "url": "{{baseUrl}}/Categories/1",
+            "description": "Client gửi header Accept: application/xml -> Server trả dữ liệu dạng XML (<CategoryDto>...)</CategoryDto>"
+          }
+        }
+      ]
+    }
+  ]
+}

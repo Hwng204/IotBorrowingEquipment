@@ -20,10 +20,15 @@ namespace IotBorrowing_PRN232.Core.Application.Services
             if (request.PlanReturnDate <= now)
                 request.PlanReturnDate = now.AddDays(7);
 
-            await CheckOverdueAndPenaltyAsync(userId);
-            if (userRole == "Teacher" && request.ResponsibleStudentId.HasValue)
+            // Giảng viên mượn đồ cho lớp học được phép mượn mà không bị chặn bởi tài khoản giảng viên
+            if (userRole != "Teacher")
             {
-                await CheckOverdueAndPenaltyAsync(request.ResponsibleStudentId.Value);
+                await CheckOverdueAndPenaltyAsync(userId, userRole);
+            }
+            else if (request.ResponsibleStudentId.HasValue)
+            {
+                // Kiểm tra sinh viên chịu trách nhiệm nếu được chỉ định
+                await CheckOverdueAndPenaltyAsync(request.ResponsibleStudentId.Value, "User");
             }
 
             var typeIds = new List<int>();
@@ -42,7 +47,6 @@ namespace IotBorrowing_PRN232.Core.Application.Services
             {
                 foreach (var typeId in typeIds)
                 {
-                    // TỰ ĐỘNG GẮP THIẾT BỊ RẢNH RỖI ĐẦU TIÊN TRONG KHO
                     var availableItem = await _context.Equipment
                         .Include(e => e.EquipmentType)
                         .FirstOrDefaultAsync(e => e.EquipmentTypeId == typeId 
@@ -99,42 +103,28 @@ namespace IotBorrowing_PRN232.Core.Application.Services
             var borrowRequest = new BorrowRequest
             {
                 UserId = userId,
+                ClassId = request.ClassId,
+                ResponsibleStudentId = request.ResponsibleStudentId,
                 RequestDate = now,
                 PlanReturnDate = request.PlanReturnDate,
-                Status = "Pending",
-                ClassId = userRole == "Teacher" ? request.ClassId : null,
-                ResponsibleStudentId = userRole == "Teacher" ? request.ResponsibleStudentId : null
+                Status = "Pending"
             };
 
-            foreach (var equipment in selectedEquipments)
+            foreach (var item in selectedEquipments)
             {
+                item.Status = "Reserved";
                 borrowRequest.BorrowRequestDetails.Add(new BorrowRequestDetail
                 {
-                    EquipmentId = equipment.Id,
-                    InitialCondition = "Good"
+                    EquipmentId = item.Id,
+                    InitialCondition = item.Status == "Available" ? "Good" : "Available",
+                    Note = "Mượn qua hệ thống"
                 });
-                equipment.Status = "Reserved";
             }
 
             _context.BorrowRequests.Add(borrowRequest);
             await _context.SaveChangesAsync();
 
             return await GetBorrowRequestByIdAsync(borrowRequest.Id);
-        }
-
-        public async Task<IEnumerable<BorrowRequestDto>> GetMyBorrowRequestsAsync(int userId)
-        {
-            return await _context.BorrowRequests
-                .AsNoTracking()
-                .Include(r => r.User)
-                .Include(r => r.ResponsibleStudent)
-                .Include(r => r.BorrowRequestDetails)
-                    .ThenInclude(d => d.Equipment)
-                        .ThenInclude(e => e.EquipmentType)
-                .Where(r => r.UserId == userId || r.ResponsibleStudentId == userId)
-                .OrderByDescending(r => r.Id)
-                .Select(r => MapToDto(r))
-                .ToListAsync();
         }
 
         public async Task<IEnumerable<BorrowRequestDto>> GetAllBorrowRequestsAsync(string? status = null)
@@ -153,22 +143,38 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                 query = query.Where(r => r.Status == status);
             }
 
-            var list = await query.OrderByDescending(r => r.Id).ToListAsync();
-            return list.Select(r => MapToDto(r));
+            var list = await query.OrderByDescending(r => r.RequestDate).ToListAsync();
+            return list.Select(MapToDto);
         }
 
-        public async Task CancelBorrowRequestAsync(int requestId, int userId)
+        public async Task<IEnumerable<BorrowRequestDto>> GetMyBorrowRequestsAsync(int userId)
+        {
+            var list = await _context.BorrowRequests
+                .AsNoTracking()
+                .Include(r => r.User)
+                .Include(r => r.ResponsibleStudent)
+                .Include(r => r.BorrowRequestDetails)
+                    .ThenInclude(d => d.Equipment)
+                        .ThenInclude(e => e.EquipmentType)
+                .Where(r => r.UserId == userId || r.ResponsibleStudentId == userId)
+                .OrderByDescending(r => r.RequestDate)
+                .ToListAsync();
+
+            return list.Select(MapToDto);
+        }
+
+        public async Task CancelBorrowRequestAsync(int id, int userId)
         {
             var request = await _context.BorrowRequests
                 .Include(r => r.BorrowRequestDetails)
                     .ThenInclude(d => d.Equipment)
-                .FirstOrDefaultAsync(r => r.Id == requestId && r.UserId == userId);
+                .FirstOrDefaultAsync(r => r.Id == id && r.UserId == userId);
 
             if (request == null)
-                throw new ArgumentException("Borrow request not found or unauthorized.");
+                throw new KeyNotFoundException("Không tìm thấy đơn mượn hoặc bạn không có quyền hủy đơn này.");
 
             if (request.Status != "Pending")
-                throw new InvalidOperationException("Only pending requests can be cancelled.");
+                throw new InvalidOperationException("Chỉ được hủy các đơn mượn đang ở trạng thái Chờ Duyệt (Pending).");
 
             request.Status = "Cancelled";
             foreach (var detail in request.BorrowRequestDetails)
@@ -179,16 +185,23 @@ namespace IotBorrowing_PRN232.Core.Application.Services
             await _context.SaveChangesAsync();
         }
 
-        private async Task CheckOverdueAndPenaltyAsync(int uid)
+        private async Task CheckOverdueAndPenaltyAsync(int uid, string userRole = "User")
         {
+            if (userRole == "Teacher") return;
+
+            var user = await _context.Users.FindAsync(uid);
+            string userName = user?.FullName ?? $"ID {uid}";
+
             var hasOverdue = await _context.BorrowRequests
-                .AnyAsync(r => r.UserId == uid && r.Status == "Overdue");
+                .AnyAsync(r => (r.UserId == uid || r.ResponsibleStudentId == uid) && r.Status == "Overdue");
             
             var hasActivePenalty = await _context.Penalties
                 .AnyAsync(p => p.UserId == uid && p.Status == "Active" && p.EndDate > DateTime.Now);
 
             if (hasOverdue || hasActivePenalty)
-                throw new InvalidOperationException("Tài khoản đang có đơn mượn bị quá hạn hoặc bị phạt. Vui lòng liên hệ Staff để xử lý!");
+            {
+                throw new InvalidOperationException($"Sinh viên '{userName}' đang có đơn mượn quá hạn hoặc án phạt active trong hệ thống. Vui lòng liên hệ Staff!");
+            }
         }
 
         private async Task<BorrowRequestDto> GetBorrowRequestByIdAsync(int id)
@@ -221,9 +234,9 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                 {
                     Id = d.Id,
                     EquipmentId = d.EquipmentId,
-                    EquipmentName = d.Equipment?.Name ?? "Thiết bị",
-                    AssetCode = d.Equipment?.AssetCode ?? $"ID {d.EquipmentId}",
-                    EquipmentTypeName = d.Equipment?.EquipmentType?.Name ?? d.Equipment?.Name ?? "Thiết bị",
+                    EquipmentName = d.Equipment?.EquipmentType?.Name ?? d.Equipment?.Name ?? "N/A",
+                    EquipmentTypeName = d.Equipment?.EquipmentType?.Name ?? d.Equipment?.Name ?? "N/A",
+                    AssetCode = d.Equipment?.AssetCode ?? "N/A",
                     InitialCondition = d.InitialCondition,
                     ReturnCondition = d.ReturnCondition,
                     Note = d.Note

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using IotBorrowing_PRN232.Core.Application.Dtos;
 using IotBorrowingManagement.DTOs.User;
 using IotBorrowingManagement.Services.User;
 using Microsoft.AspNetCore.Authorization;
@@ -16,26 +17,6 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
         public UsersController(IUserService userService)
         {
             _userService = userService;
-        }
-
-        public class UserQueryParameters
-        {
-            public int PageNumber { get; set; } = 1;
-            public int PageSize { get; set; } = 10;
-            public string? Search { get; set; }
-            public string? Role { get; set; }
-        }
-
-        public class ProfileUpdateDto
-        {
-            public string FullName { get; set; } = null!;
-            public string Email { get; set; } = null!;
-        }
-
-        public class ChangePasswordDto
-        {
-            public string CurrentPassword { get; set; } = null!;
-            public string NewPassword { get; set; } = null!;
         }
 
         // GET: api/users (Admin & Staff)
@@ -135,13 +116,21 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
                 return BadRequest(ModelState);
             }
 
-            var isSuccess = await _userService.UpdateUserAsync(id, dto);
-            if (!isSuccess)
+            try
             {
-                return NotFound(new { message = "Cập nhật thất bại. Không tìm thấy tài khoản người dùng yêu cầu!" });
-            }
+                var isSuccess = await _userService.UpdateUserAsync(id, dto);
+                if (!isSuccess)
+                {
+                    return NotFound(new { message = "Cập nhật thất bại. Không tìm thấy tài khoản người dùng yêu cầu!" });
+                }
 
-            return Ok(new { message = "Đã cập nhật thông tin tài khoản thành công!" });
+                return Ok(new { message = "Đã cập nhật thông tin tài khoản thành công!" });
+            }
+            catch (Exception ex)
+            {
+                var msg = ex.InnerException?.Message ?? ex.Message;
+                return BadRequest(new { message = $"Cập nhật thất bại: {msg}" });
+            }
         }
     }
 }

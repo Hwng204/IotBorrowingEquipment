@@ -64,11 +64,13 @@ namespace IotBorrowing_PRN232.Core.Application.Dtos
     public class OverdueDetailDto
     {
         public int RequestId { get; set; }
+        public int BorrowerId { get; set; }
         public string BorrowerName { get; set; } = string.Empty;
         public string BorrowerCode { get; set; } = string.Empty;
         public string EquipmentName { get; set; } = string.Empty;
         public string AssetCode { get; set; } = string.Empty;
         public DateTime PlanReturnDate { get; set; }
         public int OverdueDays { get; set; }
+        public bool IsPenalized { get; set; }
     }
 }

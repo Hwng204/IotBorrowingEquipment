@@ -32,9 +32,51 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
                     Description = c.Description,
                     EquipmentCount = _context.Equipment.Count(e => e.EquipmentType.CategoryId == c.Id)
                 })
+                .ToArrayAsync();
+
+            return Ok(categories);
+        }
+
+        // GET: api/categories/xml-demo (Demo Content Negotiation XML)
+        [HttpGet("xml-demo")]
+        [Produces("application/xml")]
+        public async Task<IActionResult> GetCategoriesXml()
+        {
+            var categories = await _context.Categories
+                .AsNoTracking()
+                .Select(c => new CategoryDto
+                {
+                    Id = c.Id,
+                    Code = c.Code ?? "CAT",
+                    Name = c.Name,
+                    Description = c.Description,
+                    EquipmentCount = _context.Equipment.Count(e => e.EquipmentType.CategoryId == c.Id)
+                })
                 .ToListAsync();
 
             return Ok(categories);
+        }
+
+        // GET: api/categories/1
+        [HttpGet("{id}")]
+        [Produces("application/json", "application/xml")]
+        public async Task<IActionResult> GetCategoryById(int id)
+        {
+            var category = await _context.Categories
+                .AsNoTracking()
+                .Where(c => c.Id == id)
+                .Select(c => new CategoryDto
+                {
+                    Id = c.Id,
+                    Code = c.Code ?? "CAT",
+                    Name = c.Name,
+                    Description = c.Description,
+                    EquipmentCount = _context.Equipment.Count(e => e.EquipmentType.CategoryId == c.Id)
+                })
+                .FirstOrDefaultAsync();
+
+            if (category == null) return NotFound();
+            return Ok(category);
         }
 
         // POST: api/categories
@@ -73,7 +115,7 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
 
         // PUT: api/categories/5
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Staff")]
         public async Task<IActionResult> UpdateCategory(int id, [FromBody] CategoryDto dto)
         {
             if (!ModelState.IsValid)

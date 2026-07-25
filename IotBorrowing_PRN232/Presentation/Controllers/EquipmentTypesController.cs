@@ -128,7 +128,7 @@ namespace IotBorrowing_PRN232.Presentation.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Staff")]
         public async Task<IActionResult> UpdateEquipmentType(int id, [FromBody] EquipmentTypeDto dto)
         {
             if (!ModelState.IsValid || string.IsNullOrWhiteSpace(dto.Name))

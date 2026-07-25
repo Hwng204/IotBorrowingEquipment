@@ -22,4 +22,8 @@ export class ReturnService {
   returnEquipment(id: number, data: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/${id}/return`, data);
   }
+
+  createPenalty(data: { userId: number; borrowRequestId?: number; penaltyReason: string; penaltyDays: number }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/penalty`, data);
+  }
 }

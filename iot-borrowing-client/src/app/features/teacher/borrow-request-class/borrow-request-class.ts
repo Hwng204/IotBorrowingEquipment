@@ -23,11 +23,8 @@ export class BorrowRequestClassComponent implements OnInit {
   selectedClassId: number | null = null;
   selectedStudentId: number | null = null;
 
-  classes = [
-    { id: 1, name: 'SE1801' },
-    { id: 2, name: 'SE1802' }
-  ];
-  students: any[] = [];
+  classes: any[] = [];
+  studentsOfSelectedClass: any[] = [];
 
   equipments: any[] = [];
   categories: any[] = [];
@@ -48,8 +45,8 @@ export class BorrowRequestClassComponent implements OnInit {
   ngOnInit() {
     this.setDefaultPlanReturnDate();
     this.loadTeacherProfile();
+    this.loadClasses();
     this.loadAvailableEquipments();
-    this.loadStudents();
   }
 
   setDefaultPlanReturnDate(): void {
@@ -75,14 +72,30 @@ export class BorrowRequestClassComponent implements OnInit {
     });
   }
 
-  loadStudents() {
-    this.http.get<any>(`${environment.apiUrl}/Users?role=User&pageSize=100`).subscribe({
+  loadClasses() {
+    this.http.get<any[]>(`${environment.apiUrl}/Classes`).subscribe({
       next: (data) => {
-        this.students = data.items || [];
+        this.classes = data || [];
+        // If classes exist, default selection to first class
+        if (this.classes.length > 0) {
+          this.selectedClassId = this.classes[0].id;
+          this.onClassChange();
+        }
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Lỗi tải danh sách sinh viên:', err)
+      error: (err) => console.error('Lỗi tải danh sách lớp học:', err)
     });
+  }
+
+  onClassChange() {
+    this.selectedStudentId = null;
+    if (!this.selectedClassId) {
+      this.studentsOfSelectedClass = [];
+    } else {
+      const cls = this.classes.find(c => c.id === Number(this.selectedClassId));
+      this.studentsOfSelectedClass = cls ? (cls.students || []) : [];
+    }
+    this.cdr.detectChanges();
   }
 
   loadAvailableEquipments() {
@@ -183,8 +196,8 @@ export class BorrowRequestClassComponent implements OnInit {
     const requestData = {
       equipmentIds: equipmentIdsToBorrow,
       planReturnDate: new Date(this.planReturnDate).toISOString(),
-      classId: this.selectedClassId,
-      responsibleStudentId: this.selectedStudentId
+      classId: Number(this.selectedClassId),
+      responsibleStudentId: Number(this.selectedStudentId)
     };
 
     this.borrowService.create(requestData).subscribe({

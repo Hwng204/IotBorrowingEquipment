@@ -130,9 +130,15 @@ namespace IotBorrowing_PRN232.Core.Application.Services
 
             var overdueRequests = await _context.BorrowRequests
                 .Include(r => r.User)
+                .Include(r => r.ResponsibleStudent)
                 .Include(r => r.BorrowRequestDetails)
                     .ThenInclude(d => d.Equipment)
+                        .ThenInclude(e => e.EquipmentType)
                 .Where(r => r.Status == "Overdue" || (r.Status == "Approved" && r.PlanReturnDate < now))
+                .ToListAsync();
+
+            var penalizedRequestIds = await _context.Penalties
+                .Select(p => p.BorrowRequestId)
                 .ToListAsync();
 
             var overdueItems = new List<OverdueDetailDto>();
@@ -141,17 +147,24 @@ namespace IotBorrowing_PRN232.Core.Application.Services
                 int overdueDays = (int)Math.Ceiling((now - req.PlanReturnDate).TotalDays);
                 if (overdueDays < 1) overdueDays = 1;
 
+                bool isPenalized = penalizedRequestIds.Contains(req.Id);
+                int targetUserId = req.ResponsibleStudentId ?? req.UserId;
+                string targetUserName = req.ResponsibleStudent?.FullName ?? req.User?.FullName ?? "N/A";
+                string targetUserCode = req.ResponsibleStudent?.CodeIdentify ?? req.User?.CodeIdentify ?? "N/A";
+
                 foreach (var detail in req.BorrowRequestDetails)
                 {
                     overdueItems.Add(new OverdueDetailDto
                     {
                         RequestId = req.Id,
-                        BorrowerName = req.User != null ? req.User.FullName : "N/A",
-                        BorrowerCode = req.User != null ? req.User.CodeIdentify : "N/A",
-                        EquipmentName = detail.Equipment != null ? detail.Equipment.Name : "N/A",
-                        AssetCode = detail.Equipment != null ? detail.Equipment.AssetCode : "N/A",
+                        BorrowerId = targetUserId,
+                        BorrowerName = targetUserName,
+                        BorrowerCode = targetUserCode,
+                        EquipmentName = detail.Equipment?.EquipmentType?.Name ?? detail.Equipment?.Name ?? "N/A",
+                        AssetCode = detail.Equipment?.AssetCode ?? "N/A",
                         PlanReturnDate = req.PlanReturnDate,
-                        OverdueDays = overdueDays
+                        OverdueDays = overdueDays,
+                        IsPenalized = isPenalized
                     });
                 }
             }

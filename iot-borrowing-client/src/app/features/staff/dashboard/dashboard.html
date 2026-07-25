@@ -1,4 +1,4 @@
-<div class="container mt-4">
+<div class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
         <div>
             <h2 class="fw-bold text-dark mb-1">Tổng Quan Quản Lý Kho (Staff Dashboard)</h2>
@@ -60,7 +60,7 @@
         <div class="card border rounded-3 bg-white p-4 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-dark mb-0">Danh Sách Thiết Bị Trả Quá Hạn</h5>
-                <span class="badge bg-dark text-white rounded-pill px-3 py-2 fs-7">{{ stats.overdueCount }} món quá
+                <span class="badge bg-danger text-white rounded-pill px-3 py-2 fs-7">{{ stats.overdueCount }} món quá
                     hạn</span>
             </div>
 
@@ -68,17 +68,17 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light text-uppercase fs-7">
                         <tr>
-                            <th style="width: 10%">Mã Đơn</th>
-                            <th style="width: 25%">Sinh Viên Mượn</th>
-                            <th style="width: 15%">Mã Số SV</th>
+                            <th style="width: 8%">Mã Đơn</th>
+                            <th style="width: 22%">Người Mượn (SV/GV)</th>
+                            <th style="width: 12%">Mã Số ID</th>
                             <th style="width: 25%">Tên Thiết Bị / AssetCode</th>
-                            <th style="width: 15%">Ngày Hẹn Trả</th>
-                            <th style="width: 10%" class="text-center">Số Ngày Quá Hạn</th>
+                            <th style="width: 13%">Số Ngày Quá Hạn</th>
+                            <th style="width: 20%" class="text-center">Thao Tác Staff</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let item of stats.overdueItems">
-                            <td><strong class="text-dark">#{{ item.requestId }}</strong></td>
+                            <td><strong class="text-dark font-monospace">#{{ item.requestId }}</strong></td>
                             <td>
                                 <strong class="text-dark">{{ item.borrowerName }}</strong>
                             </td>
@@ -87,25 +87,80 @@
                             </td>
                             <td>
                                 <div class="fw-semibold text-dark">{{ item.equipmentName }}</div>
-                                <span class="fw-bold font-monospace text-dark fs-7">{{ item.assetCode }}</span>
+                                <span class="badge bg-dark font-monospace text-warning px-2 py-1 mt-1 fs-7">Asset: {{
+                                    item.assetCode }}</span>
                             </td>
                             <td>
-                                <span class="text-muted fw-semibold">{{ item.planReturnDate | date:'dd/MM/yyyy'
-                                    }}</span>
-                            </td>
-                            <td class="text-center">
-                                <span class="badge bg-secondary text-white rounded-pill px-3 py-1 font-monospace fs-7">
+                                <span class="badge bg-danger text-white rounded-pill px-3 py-1 font-monospace fs-7">
                                     Quá {{ item.overdueDays }} ngày
                                 </span>
+                            </td>
+                            <td class="text-center">
+                                <span *ngIf="item.isPenalized" class="badge bg-secondary px-3 py-1 fs-7">
+                                    Đã Đánh Phạt
+                                </span>
+                                <button *ngIf="!item.isPenalized" class="btn btn-sm btn-outline-danger fw-bold px-3"
+                                    (click)="openPenaltyModal(item)">
+                                    Đánh Phạt Vi Phạm
+                                </button>
                             </td>
                         </tr>
                         <tr *ngIf="!stats.overdueItems || stats.overdueItems.length === 0">
                             <td colspan="6" class="text-center py-5 text-muted">
-                                Không có thiết bị nào bị trả quá hạn.
+                                Tuyệt vời! Hiện không có thiết bị nào bị trả quá hạn.
                             </td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XỬ LÝ ĐÁNH PHẠT VI PHẠM (STAFF) -->
+    <div class="modal fade show d-block" *ngIf="selectedOverdueItem" tabindex="-1"
+        style="background-color: rgba(0,0,0,0.6); z-index: 1050;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-3">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold fs-6">Đánh Phạt Vi Phạm Đơn Mượn Quá Hạn #{{
+                        selectedOverdueItem.requestId }}</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                        (click)="selectedOverdueItem = null"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="p-3 bg-light rounded-3 border mb-3">
+                        <div class="mb-1"><strong>Người vi phạm:</strong> {{ selectedOverdueItem.borrowerName }} ({{
+                            selectedOverdueItem.borrowerCode }})</div>
+                        <div class="mb-1"><strong>Thiết bị mượn:</strong> {{ selectedOverdueItem.equipmentName }}</div>
+                        <div><strong>Số ngày quá hạn:</strong> <span class="text-danger fw-bold">{{
+                                selectedOverdueItem.overdueDays }} ngày</span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Lý Do Đánh Phạt Vi Phạm <span
+                                class="text-danger">*</span></label>
+                        <textarea class="form-control" rows="3" [(ngModel)]="penaltyReason"
+                            placeholder="Nhập chi tiết lý do phạt vi phạm..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-secondary">Thời Gian Cấm Mượn (Số Ngày) <span
+                                class="text-danger">*</span></label>
+                        <input type="number" class="form-control" [(ngModel)]="penaltyDays" min="1"
+                            placeholder="Nhập số ngày phạt...">
+                        <small class="text-muted">Trong thời gian phạt, sinh viên này sẽ bị hệ thống chặn mượn thiết bị
+                            mới.</small>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold"
+                        (click)="selectedOverdueItem = null">Hủy Bỏ</button>
+                    <button type="button" class="btn btn-danger px-4 fw-bold" (click)="submitPenalty()"
+                        [disabled]="isSubmittingPenalty">
+                        <span *ngIf="isSubmittingPenalty" class="spinner-border spinner-border-sm me-1"></span>
+                        Xác Nhận Đánh Phạt
+                    </button>
+                </div>
             </div>
         </div>
     </div>

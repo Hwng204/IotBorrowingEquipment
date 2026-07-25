@@ -132,6 +132,36 @@ namespace IotBorrowing_PRN232.Migrations
                             RequestDate = new DateTime(2026, 7, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Status = "Rejected",
                             UserId = 10
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ApprovedById = 2,
+                            ClassId = 1,
+                            PlanReturnDate = new DateTime(2026, 7, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RequestDate = new DateTime(2026, 7, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Overdue",
+                            UserId = 11
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ApprovedById = 2,
+                            ClassId = 1,
+                            PlanReturnDate = new DateTime(2026, 7, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RequestDate = new DateTime(2026, 7, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Overdue",
+                            UserId = 12
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ApprovedById = 2,
+                            ClassId = 2,
+                            PlanReturnDate = new DateTime(2026, 7, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            RequestDate = new DateTime(2026, 7, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Overdue",
+                            UserId = 17
                         });
                 });
 
@@ -228,6 +258,30 @@ namespace IotBorrowing_PRN232.Migrations
                             InitialCondition = "Tốt",
                             Note = "Đã hoàn thành mượn trả",
                             ReturnCondition = "Bình thường"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            BorrowRequestId = 7,
+                            EquipmentId = 14,
+                            InitialCondition = "Tốt",
+                            Note = "Dùng thực hành ESP32"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            BorrowRequestId = 8,
+                            EquipmentId = 27,
+                            InitialCondition = "Tốt",
+                            Note = "Đo quang trở LDR"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            BorrowRequestId = 9,
+                            EquipmentId = 42,
+                            InitialCondition = "Tốt",
+                            Note = "Điều khiển động cơ Servo SG90"
                         });
                 });
 
@@ -1226,26 +1280,6 @@ namespace IotBorrowing_PRN232.Migrations
                         new
                         {
                             Id = 1,
-                            BorrowRequestId = 1,
-                            EndDate = new DateTime(2026, 8, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            PenaltyReason = "Mượn quá hạn 6 ngày (Kit Arduino & Sensor Nhiệt)",
-                            StartDate = new DateTime(2026, 7, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Active",
-                            UserId = 5
-                        },
-                        new
-                        {
-                            Id = 2,
-                            BorrowRequestId = 2,
-                            EndDate = new DateTime(2026, 8, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            PenaltyReason = "Mượn quá hạn 4 ngày (Cảm biến HC-SR04 & ESP8266)",
-                            StartDate = new DateTime(2026, 7, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Status = "Active",
-                            UserId = 6
-                        },
-                        new
-                        {
-                            Id = 3,
                             BorrowRequestId = 5,
                             EndDate = new DateTime(2026, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             PenaltyReason = "Làm rơi hỏng thiết bị khi thực hành",
@@ -1316,7 +1350,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "ADM001",
                             Email = "admin@iotborrow.com",
                             FullName = "System Administrator",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "Admin",
                             Status = "Active"
                         },
@@ -1326,7 +1360,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "STF001",
                             Email = "staff@iotborrow.com",
                             FullName = "Inventory Staff",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "Staff",
                             Status = "Active"
                         },
@@ -1336,7 +1370,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "TCH001",
                             Email = "giaonv@fpt.edu.vn",
                             FullName = "Dr. Nguyen Van Giao",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "Teacher",
                             Status = "Active"
                         },
@@ -1346,7 +1380,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "TCH002",
                             Email = "huongtt@fpt.edu.vn",
                             FullName = "Mrs. Tran Thi Huong",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "Teacher",
                             Status = "Active"
                         },
@@ -1356,7 +1390,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180001",
                             Email = "student1@fpt.edu.vn",
                             FullName = "Student SE One 1",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1366,7 +1400,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180002",
                             Email = "student2@fpt.edu.vn",
                             FullName = "Student SE One 2",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1376,7 +1410,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180003",
                             Email = "student3@fpt.edu.vn",
                             FullName = "Student SE One 3",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1386,7 +1420,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180004",
                             Email = "student4@fpt.edu.vn",
                             FullName = "Student SE One 4",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1396,7 +1430,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180005",
                             Email = "student5@fpt.edu.vn",
                             FullName = "Student SE One 5",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1406,7 +1440,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180006",
                             Email = "student6@fpt.edu.vn",
                             FullName = "Student SE One 6",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1416,7 +1450,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180007",
                             Email = "student7@fpt.edu.vn",
                             FullName = "Student SE One 7",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1426,7 +1460,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180008",
                             Email = "student8@fpt.edu.vn",
                             FullName = "Student SE One 8",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1436,7 +1470,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180009",
                             Email = "student9@fpt.edu.vn",
                             FullName = "Student SE One 9",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1446,7 +1480,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180010",
                             Email = "student10@fpt.edu.vn",
                             FullName = "Student SE One 10",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1456,7 +1490,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180011",
                             Email = "student11@fpt.edu.vn",
                             FullName = "Student SE One 11",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1466,7 +1500,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180012",
                             Email = "student12@fpt.edu.vn",
                             FullName = "Student SE One 12",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1476,7 +1510,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180013",
                             Email = "student13@fpt.edu.vn",
                             FullName = "Student SE Two 1",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1486,7 +1520,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180014",
                             Email = "student14@fpt.edu.vn",
                             FullName = "Student SE Two 2",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1496,7 +1530,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180015",
                             Email = "student15@fpt.edu.vn",
                             FullName = "Student SE Two 3",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1506,7 +1540,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180016",
                             Email = "student16@fpt.edu.vn",
                             FullName = "Student SE Two 4",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1516,7 +1550,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180017",
                             Email = "student17@fpt.edu.vn",
                             FullName = "Student SE Two 5",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1526,7 +1560,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180018",
                             Email = "student18@fpt.edu.vn",
                             FullName = "Student SE Two 6",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1536,7 +1570,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180019",
                             Email = "student19@fpt.edu.vn",
                             FullName = "Student SE Two 7",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1546,7 +1580,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180020",
                             Email = "student20@fpt.edu.vn",
                             FullName = "Student SE Two 8",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1556,7 +1590,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180021",
                             Email = "student21@fpt.edu.vn",
                             FullName = "Student SE Two 9",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1566,7 +1600,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180022",
                             Email = "student22@fpt.edu.vn",
                             FullName = "Student SE Two 10",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1576,7 +1610,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180023",
                             Email = "student23@fpt.edu.vn",
                             FullName = "Student SE Two 11",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         },
@@ -1586,7 +1620,7 @@ namespace IotBorrowing_PRN232.Migrations
                             CodeIdentify = "HE180024",
                             Email = "student24@fpt.edu.vn",
                             FullName = "Student SE Two 12",
-                            PasswordHash = "$2a$11$n1NWChNwa8LAP7C9Hf0gQ.g5NAYfQ2NREk57hIN4puH62d5ftVxJm",
+                            PasswordHash = "$2a$11$dWTnsg4ooxjPPYzhMaLrTuksg.EWbQ3bUeEnzzDoVUbItimds.KG6",
                             Role = "User",
                             Status = "Active"
                         });
